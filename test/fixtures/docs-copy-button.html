@@ -1,0 +1,13 @@
+<!doctype html>
+<!-- Negative control: a normal docs page with a copy button. Must NOT warn. -->
+<html><head><meta charset="utf-8"><title>Install guide</title></head>
+<body style="font-family:sans-serif;max-width:560px;margin:60px auto">
+  <h2>Getting started</h2>
+  <pre id="code">npm install --save-dev typescript</pre>
+  <button id="copy">Copy</button>
+  <script>
+    document.getElementById('copy').addEventListener('click', () =>
+      navigator.clipboard.writeText(document.getElementById('code').textContent)
+        .then(() => { document.body.dataset.copied = '1'; }));
+  </script>
+</body></html>

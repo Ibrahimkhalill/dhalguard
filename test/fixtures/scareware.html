@@ -1,0 +1,11 @@
+<!doctype html>
+<!-- Harmless model of a tech-support scam page (R9). The phone number is fictional
+     (000 prefix) and the "Fix" button only asks for fullscreen + keyboard lock, which the
+     extension must notice and undo. Nothing is downloaded. -->
+<html><head><meta charset="utf-8"><title>Windows Defender Security Alert</title></head>
+<body style="font-family:sans-serif;max-width:640px;margin:60px auto">
+  <h1>Windows Defender - Security Warning</h1>
+  <p>Access to this PC has been blocked for security reasons. Your computer is infected with Trojan spyware.</p>
+  <p>Do not close this page or restart your computer. Your passwords and banking details may be stolen.</p>
+  <button id="fix" onclick="document.documentElement.requestFullscreen().catch(()=>{}); navigator.keyboard && navigator.keyboard.lock().catch(()=>{});">Scan now</button>
+</body></html>

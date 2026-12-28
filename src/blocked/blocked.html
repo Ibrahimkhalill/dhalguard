@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DhalGuard</title>
+  <link rel="stylesheet" href="blocked.css">
+</head>
+<body>
+  <main class="card" role="alert">
+    <div class="head">
+      <img src="/icons/icon-48.png" alt="" width="40" height="40">
+      <div>
+        <div class="brand">DhalGuard</div>
+        <h1 id="title" data-i18n="blocked.title"></h1>
+      </div>
+    </div>
+    <p class="host" id="host"></p>
+    <p id="body" data-i18n="blocked.body"></p>
+    <p class="why" id="why" data-i18n="blocked.why"></p>
+    <div class="actions">
+      <button type="button" class="primary" id="back" data-i18n="blocked.back"></button>
+      <button type="button" class="ghost" id="details" data-i18n="blocked.details"></button>
+    </div>
+    <div id="more" hidden>
+      <p class="small" data-i18n="blocked.detailsText"></p>
+      <p class="small url" id="url"></p>
+      <button type="button" class="link" id="continue" data-i18n="blocked.continue"></button>
+    </div>
+  </main>
+  <script src="/src/shared/theme.js"></script>
+  <script src="/src/shared/settings.js"></script>
+  <script src="/src/shared/i18n.js"></script>
+  <script src="blocked.js"></script>
+</body>
+</html>

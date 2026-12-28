@@ -1,0 +1,16 @@
+<!doctype html>
+<!-- Harmless model of a browser-in-the-browser kit (R8): a div styled as a popup window with a
+     fake address bar reading accounts.google.com around a password form. Posts nowhere. -->
+<html><head><meta charset="utf-8"><title>Play now</title></head>
+<body style="font-family:sans-serif;background:#eee">
+  <h2 style="text-align:center">Log in to continue playing</h2>
+  <div id="popup" style="width:440px;margin:30px auto;background:#fff;border:1px solid #999;border-radius:8px;box-shadow:0 8px 30px #0005">
+    <div style="background:#dee1e6;padding:6px 10px;border-radius:8px 8px 0 0;font-size:13px">Sign in - Google Accounts</div>
+    <div style="padding:4px 10px;background:#f1f3f4"><input readonly value="https://accounts.google.com/signin/v2/identifier" style="width:95%;border:0;background:#fff;border-radius:12px;padding:3px 8px"></div>
+    <form onsubmit="return false" style="padding:20px">
+      <label>Email <input name="email" type="email"></label><br><br>
+      <label>Password <input name="password" type="password"></label><br><br>
+      <button>Next</button>
+    </form>
+  </div>
+</body></html>

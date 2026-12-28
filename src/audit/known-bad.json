@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "_comment": "Known-harmful extension IDs, each with a public source. Never add an ID without a public source AND a check that the CURRENT version is still harmful (many hijacked extensions were later cleaned). Matched by store ID. Entry: {id, name, source, added, en, bn}. Will move to the signed intel-plane list (D12).",
+  "updated": "2026-12-24",
+  "extensions": [
+    {
+      "id": "eppiocemhmnlbhjplcgkofciiegomcon",
+      "name": "Urban VPN Proxy",
+      "source": "https://www.malwarebytes.com/blog/news/2025/12/chrome-extension-slurps-up-ai-chats-after-users-installed-it-for-privacy",
+      "source2": "https://www.theregister.com/2025/12/16/chrome_edge_privacy_extensions_quietly/",
+      "added": "2026-12-24",
+      "checked": "Koi Security (Dec 2025): AI-chat capture added in v5.5.0 and on by default; store listing still at v5.14.1 (LayerX), no public report of removal.",
+      "en": "Publicly reported (Koi Security, Dec 2025) to copy your AI chats (ChatGPT, Claude, Gemini…) to its company's servers, even when the VPN is off.",
+      "bn": "প্রকাশ্য রিপোর্ট (Koi Security, ডিসেম্বর ২০২৫): VPN বন্ধ থাকলেও এটি আপনার AI চ্যাট (ChatGPT, Claude, Gemini…) কোম্পানির সার্ভারে কপি করে পাঠায়।"
+    }
+  ]
+}

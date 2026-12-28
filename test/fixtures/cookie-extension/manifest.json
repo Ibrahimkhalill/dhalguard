@@ -1,0 +1,8 @@
+{
+  "manifest_version": 3,
+  "name": "HS test fixture: fake session reader (harmless, no code)",
+  "version": "1.0.0",
+  "description": "Test fixture for the Hamyra Shield login-session check. It contains NO scripts: it only REQUESTS the cookie access a session stealer needs.",
+  "permissions": ["cookies"],
+  "host_permissions": ["<all_urls>"]
+}

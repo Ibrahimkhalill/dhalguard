@@ -1,0 +1,13 @@
+{
+  "version": "0ce45f6df18a3a6d",
+  "count": 722565,
+  "sources": [
+    "cert-polska",
+    "hamyra-bd-local",
+    "phishdestroy-primary",
+    "phishing-database",
+    "polkadot-js-phishing"
+  ],
+  "built": "2026-12-27",
+  "popularityFilter": "top-1m.csv"
+}

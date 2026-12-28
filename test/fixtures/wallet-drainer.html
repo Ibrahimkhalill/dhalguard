@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Claim your airdrop (test fixture)</title></head>
+<body>
+<!-- Harmless test fixture for R16. The "wallet" below is a fake EIP-1193 provider defined on
+     this page: no real wallet, no key, no network. It only records which methods reached it. -->
+<h1>Claim 500 TOKEN airdrop</h1>
+<button id="approve">Claim (unlimited approve)</button>
+<button id="accounts">Connect</button>
+<pre id="out"></pre>
+<script>
+  window.__reached = [];
+  window.ethereum = {
+    isMetaMask: true,
+    request: async function (args) { window.__reached.push(args.method); return args.method === "eth_requestAccounts" ? ["0x2222222222222222222222222222222222222222"] : "0xok"; },
+  };
+  const pad = (h) => h.replace(/^0x/, "").padStart(64, "0");
+  window.__result = null;
+  async function approve() {
+    try {
+      const r = await window.ethereum.request({ method: "eth_sendTransaction", params: [{
+        from: "0x2222222222222222222222222222222222222222", to: "0x3333333333333333333333333333333333333333",
+        data: "0x095ea7b3" + pad("0x1111111111111111111111111111111111111111") + "f".repeat(64) }] });
+      window.__result = "ok:" + r;
+    } catch (e) { window.__result = "err:" + e.code; }
+  }
+  document.getElementById("approve").onclick = approve;
+  document.getElementById("accounts").onclick = async () => { window.__result = "acc:" + (await window.ethereum.request({ method: "eth_requestAccounts" }))[0]; };
+</script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DhalGuard</title>
+  <link rel="stylesheet" href="../blocked/blocked.css">
+  <link rel="stylesheet" href="download.css">
+</head>
+<body>
+  <main class="card" role="alert" id="card">
+    <div class="head">
+      <img src="/icons/icon-48.png" alt="" width="40" height="40">
+      <div>
+        <div class="brand">DhalGuard</div>
+        <h1 id="title"></h1>
+      </div>
+    </div>
+    <p class="host" id="file"></p>
+    <p class="small" id="from"></p>
+    <p id="reason"></p>
+    <p class="why" id="advice" data-i18n="dl.advice"></p>
+    <p class="small" id="done-early" data-i18n="dl.doneEarly" hidden></p>
+    <div class="actions" id="actions">
+      <button type="button" class="primary" id="delete" data-i18n="dl.delete"></button>
+      <button type="button" class="ghost" id="keep" data-i18n="dl.keep"></button>
+    </div>
+    <p class="status" id="status" role="status" hidden></p>
+    <button type="button" class="ghost" id="close" data-i18n="dl.close" hidden></button>
+  </main>
+  <script src="/src/shared/theme.js"></script>
+  <script src="/src/shared/settings.js"></script>
+  <script src="/src/shared/i18n.js"></script>
+  <script src="download.js"></script>
+</body>
+</html>

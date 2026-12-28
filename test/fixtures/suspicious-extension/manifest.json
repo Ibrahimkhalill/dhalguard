@@ -1,0 +1,8 @@
+{
+  "manifest_version": 3,
+  "name": "HS test fixture: fake clipper (harmless, no code)",
+  "version": "1.0.0",
+  "description": "Test fixture for the Hamyra Shield extension audit. It contains NO scripts: it only REQUESTS clipper-like permissions so the audit has something to flag.",
+  "permissions": ["clipboardRead", "clipboardWrite"],
+  "host_permissions": ["<all_urls>"]
+}

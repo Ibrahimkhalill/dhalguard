@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Popunder tricks (TEST FIXTURE)</title></head>
+<body>
+  <!-- Harmless test page: the bypass tricks real pop-under tags use. Every "ad" is another
+       local fixture page on *.localhost; nothing external is opened. -->
+  <p id="t-iframe">Trick 1: pristine window.open from a fresh blank iframe.</p>
+  <p id="t-form">Trick 2: a hidden form with target=_blank submitted from code.</p>
+  <p id="t-under">Trick 3: tab-under (open this page in a new tab, send this tab to the ad).</p>
+  <script>
+    const AD = location.protocol + "//ad-network.localhost:" + location.port + "/docs-copy-button.html";
+    document.getElementById("t-iframe").addEventListener("click", () => {
+      const f = document.createElement("iframe"); f.style.display = "none"; document.body.append(f);
+      f.contentWindow.open(AD, "_blank");
+    });
+    document.getElementById("t-form").addEventListener("click", () => {
+      const f = document.createElement("form"); f.action = AD; f.method = "get"; f.target = "_blank";
+      document.body.append(f); HTMLFormElement.prototype.submit.call(f);
+    });
+    document.getElementById("t-under").addEventListener("click", () => {
+      window.open(location.href, "_blank");
+      location.href = AD;
+    });
+  </script>
+</body>
+</html>

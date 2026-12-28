@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <meta name="color-scheme" content="light dark">
+  <title>DhalGuard</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <!-- Fixed-size shell: header, one scrolling view, bottom tabs. The document itself never
+       scrolls, so the browser never takes width for a scrollbar (that clipped the old popup). -->
+  <header class="top">
+    <img src="/icons/icon-48.png" alt="" width="28" height="28" id="logo">
+    <h1>DhalGuard</h1>
+    <span id="status" class="pill" role="status">…</span>
+  </header>
+
+  <main id="views">
+    <!-- ======================= first run ======================= -->
+    <section id="view-welcome" class="view" hidden>
+      <div class="welcome">
+        <img src="/icons/icon-128.png" alt="" width="56" height="56">
+        <h2 class="big" data-i18n="popup.welcome.h"></h2>
+        <p data-i18n="popup.welcome.lead"></p>
+        <ul class="ticks">
+          <li data-i18n="popup.welcome.p1"></li>
+          <li data-i18n="popup.welcome.p2"></li>
+          <li data-i18n="popup.welcome.p3"></li>
+        </ul>
+        <p class="promise" data-i18n="popup.welcome.privacy"></p>
+        <label class="field"><span data-i18n="popup.lang.h"></span>
+          <select id="welcome-lang">
+            <option value="auto" data-i18n="popup.lang.auto"></option>
+            <option value="en" lang="en">English</option>
+            <option value="bn" lang="bn">বাংলা</option>
+          </select>
+        </label>
+      </div>
+      <div class="welcome-step" id="welcome-step2" hidden>
+        <h2 class="big" data-i18n="popup.welcome.checkH"></h2>
+        <p data-i18n="popup.welcome.checkText"></p>
+        <p class="muted small" data-i18n="popup.welcome.checkPerm"></p>
+      </div>
+      <div class="stack">
+        <button type="button" class="btn primary" id="welcome-next" data-i18n="popup.welcome.next"></button>
+        <button type="button" class="btn primary" id="welcome-check" hidden data-i18n="popup.audit.run"></button>
+        <button type="button" class="btn ghost" id="welcome-skip" data-i18n="popup.welcome.skip"></button>
+      </div>
+    </section>
+
+    <!-- ======================= home ======================= -->
+    <section id="view-home" class="view" hidden>
+      <div class="card hero" id="hero">
+        <div class="hero-icon" id="hero-icon" aria-hidden="true"></div>
+        <div class="hero-text">
+          <p class="host" id="page-host">—</p>
+          <p id="page-count"></p>
+          <button type="button" class="link" id="popups-allow" hidden data-i18n="popup.page.allowPopups"></button>
+        </div>
+      </div>
+      <p id="page-trusted" class="note" hidden>
+        <span class="chip" data-i18n="popup.page.trustedTag"></span> <span data-i18n="popup.page.trustedText"></span>
+        <button type="button" class="link" id="untrust-current" data-i18n="popup.page.untrust"></button>
+      </p>
+      <p id="page-popups" class="note" hidden>
+        <span class="chip" data-i18n="popup.page.popupsTag"></span> <span data-i18n="popup.page.popupsText"></span>
+        <button type="button" class="link" id="popups-block-again" data-i18n="popup.page.popupsUndo"></button>
+      </p>
+
+      <div class="card act">
+        <div class="row-between">
+          <h2 data-i18n="popup.act.h"></h2>
+          <div class="seg" role="tablist" id="act-range">
+            <button type="button" role="tab" data-range="1" data-i18n="popup.act.today"></button>
+            <button type="button" role="tab" data-range="7" data-i18n="popup.act.week"></button>
+            <button type="button" role="tab" data-range="30" data-i18n="popup.act.month"></button>
+          </div>
+        </div>
+        <div class="act-hero"><strong id="stat-pages">0</strong><span data-i18n="popup.act.pages"></span></div>
+        <div class="bar" id="act-bar" aria-hidden="true"><i class="s"></i><i class="w"></i><i class="b"></i></div>
+        <div class="legend" data-i18n-aria="popup.stats.aria">
+          <span><i class="dot s"></i><b id="stat-safe">0</b> <span data-i18n="popup.act.safe"></span></span>
+          <span><i class="dot w"></i><b id="stat-warn">0</b> <span data-i18n="popup.act.warned"></span></span>
+          <span><i class="dot b"></i><b id="stat-block">0</b> <span data-i18n="popup.act.blocked"></span></span>
+        </div>
+        <p class="muted small act-pop" id="stat-pop" hidden></p>
+        <p class="muted small act-note" data-i18n="popup.stats.note"></p>
+      </div>
+
+      <!-- at most one card, only when something needs the user -->
+      <div class="card action" id="home-action" hidden>
+        <p id="home-action-text"></p>
+        <button type="button" class="btn small" id="home-action-btn"></button>
+      </div>
+    </section>
+
+    <!-- ======================= protection ======================= -->
+    <section id="view-protect" class="view" hidden>
+      <div class="card">
+        <h2 data-i18n="popup.guards.h"></h2>
+        <label class="toggle">
+          <input type="checkbox" role="switch" id="guard-clickfix">
+          <span class="txt"><b data-i18n="popup.guard.clickfix.name"></b><small data-i18n="popup.guard.clickfix.desc"></small></span>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" role="switch" id="guard-lookalike">
+          <span class="txt"><b data-i18n="popup.guard.lookalike.name"></b><small data-i18n="popup.guard.lookalike.desc"></small></span>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" role="switch" id="guard-blocklist">
+          <span class="txt"><b data-i18n="popup.guard.blocklist.name"></b><small data-i18n="popup.guard.blocklist.desc"></small></span>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" role="switch" id="guard-popups">
+          <span class="txt"><b data-i18n="popup.guard.popups.name"></b><small data-i18n="popup.guard.popups.desc"></small></span>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" role="switch" id="guard-downloads">
+          <span class="txt"><b data-i18n="popup.guard.downloads.name"></b><small data-i18n="popup.guard.downloads.desc"></small></span>
+        </label>
+      </div>
+    </section>
+
+    <!-- ======================= check ======================= -->
+    <section id="view-check" class="view" hidden>
+      <div class="card" aria-labelledby="audit-h">
+        <h2 id="audit-h" data-i18n="popup.audit.h"></h2>
+        <div id="audit-intro">
+          <p class="small" data-i18n="popup.audit.intro"></p>
+          <button type="button" class="btn primary" id="audit-run" data-i18n="popup.audit.run"></button>
+          <p id="audit-denied" class="muted small" hidden data-i18n="popup.audit.denied"></p>
+        </div>
+        <div id="audit-result" hidden>
+          <p id="audit-summary" class="summary"></p>
+          <ul id="audit-list" class="items"></ul>
+          <details id="audit-info" hidden>
+            <summary id="audit-info-sum"></summary>
+            <ul id="audit-info-list" class="items"></ul>
+          </details>
+          <p class="muted small" data-i18n="popup.audit.note"></p>
+          <p class="small"><button type="button" class="link" id="audit-rerun" data-i18n="popup.audit.rerun"></button> ·
+            <button type="button" class="link" id="audit-revoke" data-i18n="popup.audit.revoke"></button></p>
+        </div>
+      </div>
+
+      <div class="card" aria-labelledby="sites-h">
+        <h2 id="sites-h" data-i18n="popup.sites.h"></h2>
+        <p id="sites-empty" class="muted small" data-i18n="popup.sites.empty"></p>
+        <div id="sites-result" hidden>
+          <p class="small" data-i18n="popup.sites.intro"></p>
+          <ul id="sites-list" class="items checks"></ul>
+          <button type="button" class="btn primary" id="sites-clear" data-i18n="popup.sites.clear"></button>
+          <p class="muted small" data-i18n="popup.sites.note"></p>
+        </div>
+        <p id="sites-msg" class="small" hidden></p>
+      </div>
+
+      <details class="card help">
+        <summary data-i18n="popup.help.h"></summary>
+        <ol class="steps">
+          <li><b data-i18n="popup.help.s1"></b> <span data-i18n="popup.help.s1t"></span></li>
+          <li><b data-i18n="popup.help.s2"></b> <span data-i18n="popup.help.s2t"></span>
+            <ul class="links">
+              <li><a href="https://myaccount.google.com/device-activity" target="_blank" rel="noopener" data-i18n="popup.help.google"></a></li>
+              <li><a href="https://accountscenter.facebook.com/password_and_security/login_activity" target="_blank" rel="noopener" data-i18n="popup.help.facebook"></a></li>
+              <li><a href="https://account.microsoft.com/security" target="_blank" rel="noopener" data-i18n="popup.help.microsoft"></a></li>
+            </ul>
+          </li>
+          <li><b data-i18n="popup.help.s3"></b> <span data-i18n="popup.help.s3t"></span></li>
+          <li><b data-i18n="popup.help.s4"></b> <span data-i18n="popup.help.s4t"></span></li>
+        </ol>
+        <p class="muted small" data-i18n="popup.help.why"></p>
+      </details>
+    </section>
+
+    <!-- ======================= settings ======================= -->
+    <section id="view-settings" class="view" hidden>
+      <div class="card sc">
+        <label class="field row-between sc-lang"><span class="sc-title"><span class="sc-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.8 3.8 5.8 3.8 9s-1.3 6.2-3.8 9c-2.5-2.8-3.8-5.8-3.8-9S9.5 5.8 12 3z"/></svg></span><b data-i18n="popup.lang.h"></b></span>
+          <select id="lang">
+            <option value="auto" data-i18n="popup.lang.auto"></option>
+            <option value="en" lang="en">English</option>
+            <option value="bn" lang="bn">বাংলা</option>
+          </select>
+        </label>
+      </div>
+      <div class="card sc" aria-labelledby="trusted-h">
+        <div class="sc-head"><span class="sc-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M12 2.5 4 5.5v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10v-6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></span><h3 id="trusted-h"><span data-i18n="popup.trusted.h"></span> <span id="trusted-count" class="count"></span></h3></div>
+        <p id="trusted-empty" class="muted small" data-i18n="popup.trusted.empty"></p>
+        <ul id="trusted-list" class="plain"></ul>
+      </div>
+      <div class="card sc" aria-labelledby="myblock-h">
+        <div class="sc-head"><span class="sc-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg></span><div><h3 id="myblock-h"><span data-i18n="popup.myblock.h"></span> <span id="myblock-count" class="count"></span></h3>
+          <p class="sc-desc" data-i18n="popup.myblock.text"></p></div></div>
+        <form id="myblock-form" class="addrow">
+          <input type="text" id="myblock-input" autocomplete="off" spellcheck="false" data-i18n-aria="popup.myblock.inputAria">
+          <button type="submit" class="btn add" data-i18n="popup.myblock.add"></button>
+        </form>
+        <button type="button" class="btn suggest" id="myblock-this" hidden></button>
+        <p id="myblock-msg" class="small warn" role="status" hidden></p>
+        <ul id="myblock-list" class="plain"></ul>
+      </div>
+      <div class="card sc">
+        <div class="sc-head"><span class="sc-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span><div><h3 data-i18n="popup.backup.h"></h3>
+          <p class="sc-desc" data-i18n="popup.backup.text"></p></div></div>
+        <button type="button" class="btn wide" id="backup-open" data-i18n="popup.backup.open"></button>
+      </div>
+      <div class="card sc">
+        <div class="sc-head"><span class="sc-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg></span><div><h3 data-i18n="popup.data.h"></h3>
+          <p class="sc-desc" data-i18n="popup.data.text"></p></div></div>
+        <button type="button" class="btn wide" id="data-forget" data-i18n="popup.data.forget"></button>
+        <span id="data-forgot" class="ok-note small" hidden data-i18n="popup.data.forgot"></span>
+      </div>
+      <div class="about-box"><p data-i18n="popup.footer"></p><span id="version" class="ver"></span></div>
+    </section>
+  </main>
+
+  <nav class="tabs" id="tabs" role="tablist">
+    <button type="button" role="tab" data-view="home"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span data-i18n="popup.tab.home"></span></button>
+    <button type="button" role="tab" data-view="protect"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 4 5.5v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10v-6z"/></svg><span data-i18n="popup.tab.protect"></span></button>
+    <button type="button" role="tab" data-view="check"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span data-i18n="popup.tab.check"></span><i class="dot" id="check-dot" hidden></i></button>
+    <button type="button" role="tab" data-view="settings"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span data-i18n="popup.tab.settings"></span></button>
+  </nav>
+
+  <script src="/src/shared/theme.js"></script>
+  <script src="/src/shared/settings.js"></script>
+  <script src="/src/shared/i18n.js"></script>
+  <script src="/src/audit/assess.js"></script>
+  <script src="/src/blocklist/dnr.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

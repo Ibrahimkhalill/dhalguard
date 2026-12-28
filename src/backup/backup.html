@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DhalGuard</title>
+  <link rel="stylesheet" href="backup.css">
+</head>
+<body>
+  <main class="card">
+    <div class="head">
+      <img src="/icons/icon-48.png" alt="" width="40" height="40">
+      <div>
+        <div class="brand">DhalGuard</div>
+        <h1 data-i18n="backup.h"></h1>
+      </div>
+    </div>
+    <p data-i18n="backup.text"></p>
+
+    <section>
+      <h2 data-i18n="backup.export.h"></h2>
+      <p class="small" data-i18n="backup.export.text"></p>
+      <button type="button" class="primary" id="export" data-i18n="backup.export.btn"></button>
+      <span class="small ok" id="exported" role="status" hidden data-i18n="backup.export.done"></span>
+    </section>
+
+    <section>
+      <h2 data-i18n="backup.import.h"></h2>
+      <p class="small" data-i18n="backup.import.text"></p>
+      <label class="file"><span data-i18n="backup.import.pick"></span>
+        <input type="file" id="file" accept=".json,application/json">
+      </label>
+      <p class="small err" id="error" role="alert" hidden></p>
+      <div id="preview" hidden>
+        <h3 data-i18n="backup.preview.h"></h3>
+        <ul id="changes"></ul>
+        <p class="small warn" id="trust-warn" hidden data-i18n="backup.preview.trustWarn"></p>
+        <div class="actions">
+          <button type="button" class="primary" id="apply" data-i18n="backup.apply"></button>
+          <button type="button" class="ghost" id="cancel" data-i18n="backup.cancel"></button>
+        </div>
+      </div>
+      <p class="small ok" id="applied" role="status" hidden data-i18n="backup.applied"></p>
+    </section>
+  </main>
+  <script src="/src/shared/theme.js"></script>
+  <script src="/src/shared/settings.js"></script>
+  <script src="/src/shared/i18n.js"></script>
+  <script src="/src/blocklist/dnr.js"></script>
+  <script src="/src/shared/backup.js"></script>
+  <script src="backup.js"></script>
+</body>
+</html>

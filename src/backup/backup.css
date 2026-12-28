@@ -1,0 +1,16 @@
+:root { color-scheme: light dark; --bg: #f1f5f9; --card: #fff; --fg: #0f172a; --muted: #475569; --line: #e2e8f0; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0b1220; --card: #111a2e; --fg: #e2e8f0; --muted: #94a3b8; --line: #1e293b; } }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif; }
+.card { max-width: 640px; margin: 32px auto; background: var(--card); border-radius: 14px; padding: 22px 26px; border-top: 6px solid var(--cyan, #06b6d4); }
+.head { display: flex; gap: 14px; align-items: center; }
+.brand { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--cyan, #06b6d4); font-weight: 700; }
+h1 { font-size: 21px; margin: 2px 0 0; } h2 { font-size: 16px; margin: 0 0 4px; } h3 { font-size: 14px; margin: 12px 0 4px; }
+section { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 16px; }
+.small { font-size: 13px; color: var(--muted); }
+.ok { color: #16a34a; margin-left: 8px; } .err { color: #dc2626; } .warn { color: #b45309; }
+button { font: inherit; border-radius: 9px; padding: 9px 16px; cursor: pointer; border: 1px solid transparent; }
+.primary { background: var(--cyan, #06b6d4); color: var(--ink, #0f172a); font-weight: 700; }
+.ghost { background: transparent; color: var(--fg); border-color: var(--line); }
+.actions { display: flex; gap: 10px; margin-top: 10px; }
+.file { display: inline-flex; flex-direction: column; gap: 6px; font-size: 14px; }
+ul { margin: 0; padding-left: 20px; font-size: 14px; } li code { font-size: 13px; }

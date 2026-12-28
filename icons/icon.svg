@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Hamyra Shield icon source. PNGs are generated from this by tools/make-icons.mjs.
+       Colours are placeholders resolved from src/shared/theme.js at build time. -->
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="{{TOP}}"/>
+      <stop offset="1" stop-color="{{BOTTOM}}"/>
+    </linearGradient>
+  </defs>
+  <path d="M64 6 L114 23 V60 C114 93 92 114 64 123 C36 114 14 93 14 60 V23 Z" fill="url(#g)"/>
+  <path d="M40 64 L57 81 L89 47" fill="none" stroke="#ffffff" stroke-width="{{STROKE}}"
+        stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

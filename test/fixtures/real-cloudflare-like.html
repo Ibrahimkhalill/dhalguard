@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Just a moment...</title></head>
+<body>
+  <!-- Harmless test page: shaped like a REAL Cloudflare interstitial: it names the site you are
+       on and loads Cloudflare's challenge platform path (404 here, which is fine). -->
+  <h1 id="h"></h1>
+  <p>Verifying you are human. This may take a few seconds.</p>
+  <p id="p"></p>
+  <script>document.getElementById("h").textContent = location.hostname;
+    document.getElementById("p").textContent = location.hostname + " needs to review the security of your connection before proceeding.";</script>
+  <script src="/cdn-cgi/challenge-platform/h/b/orchestrate/chl_page/v1"></script>
+</body>
+</html>

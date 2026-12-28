@@ -1,0 +1,13 @@
+<!doctype html>
+<!-- Login form used for the look-alike test. Serve it on http://bkash-bonus.localhost:<port>/
+     (a look-alike host -> must warn) and on http://127.0.0.1:<port>/ (unbranded -> quiet).
+     The form posts nowhere. -->
+<html><head><meta charset="utf-8"><title>Account login</title></head>
+<body style="font-family:sans-serif;max-width:420px;margin:60px auto">
+  <h2>Sign in</h2>
+  <form onsubmit="return false">
+    <label>Mobile number <input name="msisdn" type="tel"></label><br><br>
+    <label>PIN <input name="pin" type="password" maxlength="5"></label><br><br>
+    <button>Login</button>
+  </form>
+</body></html>

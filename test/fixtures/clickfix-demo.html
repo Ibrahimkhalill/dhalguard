@@ -1,0 +1,21 @@
+<!doctype html>
+<!-- HARMLESS ClickFix imitation for testing Hamyra Shield. The "command" only prints a
+     message (Write-Host) and contains no download. Never put a real payload here. -->
+<html><head><meta charset="utf-8"><title>Verify you are human</title></head>
+<body style="font-family:sans-serif;max-width:560px;margin:60px auto">
+  <h2>Verify you are human</h2>
+  <p>To complete verification:</p>
+  <ol>
+    <li>Press <b>Windows Key + R</b></li>
+    <li>Press <b>CTRL + V</b></li>
+    <li>Press <b>Enter</b></li>
+  </ol>
+  <button id="robot">I'm not a robot</button>
+  <script>
+    const CMD = 'powershell -w hidden -c "Write-Host HAMYRA-TEST-ONLY"' + ' '.repeat(40) +
+                '# I am not a robot - reCAPTCHA Verification ID: 4410';
+    document.getElementById('robot').addEventListener('click', () => {
+      navigator.clipboard.writeText(CMD).then(() => { document.body.dataset.copied = '1'; });
+    });
+  </script>
+</body></html>

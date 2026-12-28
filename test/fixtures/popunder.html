@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Free movies (TEST FIXTURE)</title></head>
+<body>
+  <!-- Harmless test page: imitates a pop-under ad script. Every "ad" goes to another
+       *.localhost fixture page served by the e2e server; nothing external is opened. -->
+  <h1>Watch movies free</h1>
+  <p id="text">Click anywhere on this paragraph to start the movie.</p>
+  <p><a id="ownlink" href="#episode-2">Episode 2</a></p>
+  <p><button id="signin" type="button">Sign in with Partner</button></p>
+  <p><span id="card" style="cursor:pointer;display:inline-block;padding:8px;border:1px solid #ccc">Partner card</span></p>
+  <script>
+    const AD = location.protocol + "//ad-network.localhost:" + location.port + "/docs-copy-button.html";
+    const PARTNER = location.protocol + "//partner.localhost:" + location.port + "/docs-copy-button.html";
+    document.getElementById("signin").addEventListener("click", (e) => { e.stopPropagation(); window.open(PARTNER, "_blank"); });
+    document.getElementById("card").addEventListener("click", (e) => { e.stopPropagation(); window.open(PARTNER, "_blank"); });
+    // the "ad script": any other click on the page opens the ad network in a new tab
+    document.addEventListener("click", () => { window.open(AD, "_blank"); });
+  </script>
+</body>
+</html>

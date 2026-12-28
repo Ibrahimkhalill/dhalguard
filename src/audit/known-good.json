@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "_comment": "Well-known store extensions shown as 'info' (folded, no alarm) instead of 'Review'. Matched by Chrome Web Store ID and only when installed from the store (an unpacked copy can fake an ID). Being here never hides an extension: it is still listed with its permissions, and a known-bad match always wins. A wrong ID only means no match.",
+  "updated": "2026-12-24",
+  "extensions": [
+    {
+      "id": "fcoeoabgfenejglbffodgkkbkcdhcgfn",
+      "name": "Claude (Anthropic)"
+    },
+    {
+      "id": "iidnbdjijdkbmajdffnidomddglmieko",
+      "name": "QuillBot"
+    },
+    {
+      "id": "kbfnbcaeplbcioakkpcpgfkobkghlhen",
+      "name": "Grammarly"
+    },
+    {
+      "id": "ghbmnnjooekpmoecnnnilnnbdlolhkhi",
+      "name": "Google Docs Offline"
+    },
+    {
+      "id": "aapbdbdomjkkjkaonfhkkikfgjllcleb",
+      "name": "Google Translate"
+    },
+    {
+      "id": "cjpalhdlnbpafiamejdnhcphjbkeiagm",
+      "name": "uBlock Origin"
+    },
+    {
+      "id": "ddkjiahejlhfcafbddmgiahcphecmpfh",
+      "name": "uBlock Origin Lite"
+    },
+    {
+      "id": "nngceckbapebfimnlniiiahkandclblb",
+      "name": "Bitwarden"
+    },
+    {
+      "id": "aeblfdkhhhdcdjpifhhbdiojplfjncoa",
+      "name": "1Password"
+    },
+    {
+      "id": "hdokiejnpimakedhajhdlcegeplioahd",
+      "name": "LastPass"
+    },
+    {
+      "id": "nkbihfbeogaeaoehlefnkodbefgpgknn",
+      "name": "MetaMask"
+    },
+    {
+      "id": "eimadpbcbfnmbkopoojfekhnkhdbieeh",
+      "name": "Dark Reader"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Player (TEST FIXTURE)</title></head>
+<body style="margin:0">
+  <!-- Harmless test page: a transparent full-page link laid over the "player" (malvertising
+       overlay). It points to another local fixture page. -->
+  <div id="player" style="width:100vw;height:100vh;background:#111;color:#fff">PLAYER</div>
+  <a id="overlay" target="_blank" style="position:fixed;inset:0;opacity:0.01"></a>
+  <script>
+    document.getElementById("overlay").href = location.protocol + "//ad-network.localhost:" + location.port + "/docs-copy-button.html";
+  </script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+{
+  "name": "dhalguard-extension",
+  "version": "0.10.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "description": "DhalGuard browser extension (MV3, Chrome + Firefox)",
+  "scripts": {
+    "test": "node --test test/*.test.js test/*.test.mjs",
+    "e2e": "node test/e2e.mjs",
+    "icons": "node tools/make-icons.mjs",
+    "lint:firefox": "node tools/build.mjs && npx --yes web-ext@10.10.0 lint --source-dir dist/firefox --output text",
+    "build": "node tools/build.mjs",
+    "package": "node tools/package.mjs",
+    "psl": "node tools/gen-psl.mjs",
+    "blocklist": "node tools/gen-blocklist.mjs",
+    "bench": "node benchmark/run.mjs",
+    "bench:real": "node benchmark/realworld.mjs",
+    "bench:amtso": "node benchmark/amtso.mjs",
+    "bench:load": "node benchmark/load.mjs",
+    "e2e:firefox": "node tools/build.mjs && node test/firefox-e2e.mjs",
+    "bench:attr": "node benchmark/attribution.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1",
+    "puppeteer-core": "^26.3.0"
+  }
+}
