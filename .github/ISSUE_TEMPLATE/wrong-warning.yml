@@ -1,0 +1,27 @@
+name: Wrong warning (false alarm)
+description: DhalGuard warned about or blocked a site that is safe
+title: "Wrong warning: "
+labels: ["false-positive"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. On the warning, click **"Wrong warning? Copy report"** and paste the text below.
+        It contains only the site name and which rule fired; nothing else from your browser.
+  - type: textarea
+    id: report
+    attributes:
+      label: Report text (from "Copy report")
+      placeholder: "DhalGuard problem report ..."
+    validations:
+      required: true
+  - type: input
+    id: site
+    attributes:
+      label: Site address
+      placeholder: "www.example.com"
+  - type: textarea
+    id: what
+    attributes:
+      label: What were you doing?
+      placeholder: "Logging in to my bank, opening a shop page, ..."

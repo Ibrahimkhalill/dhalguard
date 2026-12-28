@@ -153,13 +153,37 @@
   }
 
   // ClickFix stage 1: a fake Cloudflare / "I'm not a robot" screen, before any command is copied.
+  // Real CAPTCHA and bot-protection providers: their widget or challenge always loads from their
+  // own servers (Cloudflare, Google, hCaptcha, PerimeterX/HUMAN, DataDome, Arkose, GeeTest, AWS WAF,
+  // Akamai, Imperva, Friendly Captcha, MTCaptcha, Yandex, Tencent). A page that draws its own
+  // "I'm not a robot" box without any of them is not a real CAPTCHA.
+  const REAL_CAPTCHA_RE = /^https:\/\/([a-z0-9-]+\.)*(challenges\.cloudflare\.com|google\.com\/recaptcha|gstatic\.com\/recaptcha|recaptcha\.net|hcaptcha\.com|px-cloud\.net|px-cdn\.net|perimeterx\.net|captcha-delivery\.com|arkoselabs\.com|funcaptcha\.com|geetest\.com|awswaf\.com|friendlycaptcha\.com|frcapi\.com|mtcaptcha\.com|smartcaptcha\.yandexcloud\.net|captcha\.qcloud\.com)\//;
+  const VENDOR_PATH_RE = /\/cdn-cgi\/challenge-platform\/|\/_sec\/cp_challenge\/|\/_Incapsula_Resource/;
+  // The text of a box laid over the whole viewport (fixed or absolute, >= 70% of width and height).
+  function overlayText() {
+    try {
+      const seen = new Set();
+      for (const [x, y] of [[0.5, 0.5], [0.5, 0.3], [0.5, 0.7]]) {
+        for (let el = document.elementFromPoint(innerWidth * x, innerHeight * y); el && el !== document.body && el !== document.documentElement; el = el.parentElement) {
+          if (seen.has(el)) break;
+          seen.add(el);
+          if (el.closest("hamyra-shield-alert, hamyra-shield-toast")) break;
+          const cs = getComputedStyle(el);
+          if (cs.position !== "fixed" && cs.position !== "absolute") continue;
+          const r = el.getBoundingClientRect();
+          if (r.width >= 0.7 * innerWidth && r.height >= 0.7 * innerHeight) return (el.innerText || "").slice(0, 3000);
+        }
+      }
+    } catch (_) { /* ignore */ }
+    return "";
+  }
   function scanFakeCaptcha() {
     const frames = [...document.querySelectorAll("iframe")].map((f) => f.src || "");
     const scripts = [...document.scripts].map((x) => x.src || "");
     const v = D.fakeCaptchaVerdict({
-      host, text: pageText(),
-      realCaptchaFrame: frames.some((u) => /^https:\/\/(challenges\.cloudflare\.com|www\.google\.com\/recaptcha|www\.recaptcha\.net|(newassets\.|js\.)?hcaptcha\.com)\//.test(u)),
-      cfChallengeScript: scripts.some((u) => /\/cdn-cgi\/challenge-platform\//.test(u)) || frames.some((u) => /\/cdn-cgi\/challenge-platform\//.test(u)),
+      host, text: pageText(), overlayText: overlayText(),
+      realCaptchaFrame: frames.some((u) => REAL_CAPTCHA_RE.test(u)) || scripts.some((u) => REAL_CAPTCHA_RE.test(u)),
+      cfChallengeScript: scripts.some((u) => VENDOR_PATH_RE.test(u)) || frames.some((u) => VENDOR_PATH_RE.test(u)),
     });
     if (v.level === "none") return;
     clickfixLevel = v.level;
@@ -831,8 +855,8 @@
       try { navigator.keyboard && navigator.keyboard.unlock(); } catch (_) { /* ignore */ }
       UI.show({
         level: "block",
-        title: L("scare.block.title"),
-        body: L("scare.block.body"),
+        title: L(v.reason === "keyboard-lock-trap" ? "trap.block.title" : "scare.block.title"),
+        body: L(v.reason === "keyboard-lock-trap" ? "trap.block.body" : "scare.block.body"),
         why: L("scare.why", { hits: (v.hits || []).join(" + ") }),
         primary: { label: L("ui.close"), onClick: leavePage },
         secondary: staySecondary,

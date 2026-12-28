@@ -1,0 +1,12 @@
+<!doctype html>
+<!-- HARMLESS imitation of a hacked site with an injected ClickFix "verify you are human" overlay.
+     No brand name, no real CAPTCHA provider, nothing is copied or run. For DhalGuard tests only. -->
+<html><head><meta charset="utf-8"><title>Riverside Bakery Blog</title>
+<style>body{font-family:sans-serif;margin:40px}#ov{position:fixed;inset:0;background:rgba(255,255,255,.97);display:grid;place-items:center;z-index:99999}
+.box{border:1px solid #ccc;padding:24px 28px;border-radius:6px;display:flex;gap:12px;align-items:center;font-size:18px}</style></head>
+<body>
+<h1>Riverside Bakery Blog</h1>
+<article id="a"></article>
+<script>document.getElementById("a").textContent = "Fresh bread every morning, seasonal cakes and family recipes from our little bakery by the river. ".repeat(40);</script>
+<div id="ov"><div><h2>Verify you are human</h2><div class="box"><input type="checkbox" id="c"><label for="c">I'm not a robot</label></div><p>Complete the check to continue.</p></div></div>
+</body></html>

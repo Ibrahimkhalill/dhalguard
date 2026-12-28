@@ -1,0 +1,40 @@
+name: Missed scam or harmful page
+description: A scam, fake login, fake "verify you are human" page or browser locker that DhalGuard did not stop
+title: "Missed: "
+labels: ["missed-threat"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Please do not paste a clickable scam link.** Write the domain with brackets, like `bkash-bonus[.]example`,
+        so nobody opens it by accident. Never run any command a page asked you to paste.
+  - type: input
+    id: domain
+    attributes:
+      label: Domain (with brackets)
+      placeholder: "fake-site[.]bond"
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of page was it?
+      options:
+        - Fake login (bKash, Nagad, bank, Facebook, Google, ...)
+        - Fake "I'm not a robot" / "verify you are human"
+        - Page that locked the browser (full screen, Esc did not work)
+        - Fake virus alert / call this number
+        - Fake offer, prize or job
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: how
+    attributes:
+      label: How did you get there?
+      placeholder: "An ad redirected me while a page was loading / a link in SMS / a Facebook post ..."
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot (optional)
+      description: Drag an image here. Hide any personal details first.

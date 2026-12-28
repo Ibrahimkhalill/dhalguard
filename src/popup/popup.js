@@ -26,6 +26,10 @@
     document.documentElement.style.setProperty(`--${k}`, v);
   }
   $("version").textContent = "v" + api.runtime.getManifest().version;
+  // Feedback: opens our public issue page in a new tab only when the user clicks. Nothing is sent
+  // automatically; the user writes what they want to share.
+  const FEEDBACK_URL = "https://github.com/Ibrahimkhalill/dhalguard/issues/new/choose";
+  $("feedback-open").addEventListener("click", () => { api.tabs.create({ url: FEEDBACK_URL }).catch(() => {}); });
 
   // ---------------------------------------------------------------- views / tabs
   const VIEWS = ["home", "protect", "check", "settings"];

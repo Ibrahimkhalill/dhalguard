@@ -154,6 +154,8 @@
     "scare.block.title": "Fake virus alert: this is a scam",
     "scare.block.body": "A web page cannot scan your computer or phone, so this alert is fake. It wants you to call a number; the caller will ask for money, remote access (AnyDesk, TeamViewer) or your bKash or bank details. Don't call, don't install anything, and close this page.",
     "scare.why": "Rule R9: {hits}",
+    "trap.block.title": "This page tried to lock your browser",
+    "trap.block.body": "It switched to full screen and took over your keyboard, so Esc and other tabs stop working. Real websites never do this; scam pages do it to scare you into clicking, calling or paying. We released your browser. Close this page and don't click anything on it.",
     "scare.warn.title": "Looks like a fake virus warning",
     "scare.warn.body": "This page warns about viruses or hacking. Real security alerts don't come from web pages. Don't call numbers or download \"cleaners\" from it.",
     "reputation.title": "Known dangerous page",
@@ -385,6 +387,9 @@
     "popup.trusted.empty": "You haven't trusted any site yet.",
     "popup.trusted.remove": "Remove",
     "popup.trusted.removeAria": "Remove {host} from trusted sites",
+    "popup.feedback.h": "Report a problem",
+    "popup.feedback.text": "Saw a wrong warning, or a scam we missed? Tell us. Every report makes DhalGuard better for everyone.",
+    "popup.feedback.open": "Send feedback",
     "popup.footer": "Protects inside this browser. Whole-device protection (DhalGuard DNS) is coming later.",
   };
 
@@ -522,6 +527,8 @@
     "scare.block.title": "ভুয়া ভাইরাস সতর্কবার্তা: এটি প্রতারণা",
     "scare.block.body": "ভয় পাবেন না: কোনো ওয়েব পেজ আপনার কম্পিউটার বা ফোন স্ক্যান করতে পারে না, তাই এই সতর্কবার্তাটি ভুয়া। এটি আপনাকে একটি নম্বরে ফোন করাতে চায়; ফোন করলে তারা টাকা, রিমোট অ্যাক্সেস (AnyDesk, TeamViewer) বা বিকাশ/ব্যাংকের তথ্য চাইবে। ফোন করবেন না, কিছু ইনস্টল করবেন না, পেজটি বন্ধ করুন।",
     "scare.why": "নিয়ম R9: {hits}",
+    "trap.block.title": "এই পেজ আপনার ব্রাউজার আটকে দিতে চেয়েছিল",
+    "trap.block.body": "পেজটি ফুল স্ক্রিন করে আপনার কিবোর্ড দখল করে নিয়েছিল, যাতে Esc বা অন্য ট্যাব কাজ না করে। আসল কোনো ওয়েবসাইট এমন করে না; প্রতারকরা ভয় দেখিয়ে ক্লিক, কল বা টাকা আদায়ের জন্য এটা করে। আমরা আপনার ব্রাউজার ছাড়িয়ে দিয়েছি। পেজটি বন্ধ করুন, এতে কিছুতে ক্লিক করবেন না।",
     "scare.warn.title": "ভুয়া ভাইরাস সতর্কবার্তা মনে হচ্ছে",
     "scare.warn.body": "এই পেজ ভাইরাস বা হ্যাকিংয়ের ভয় দেখাচ্ছে। আসল নিরাপত্তা সতর্কবার্তা কোনো ওয়েব পেজ থেকে আসে না। এখান থেকে কোনো নম্বরে ফোন করবেন না বা \"ক্লিনার\" ডাউনলোড করবেন না।",
     "reputation.title": "পরিচিত বিপজ্জনক পেজ",
@@ -751,6 +758,9 @@
     "popup.trusted.empty": "এখনো কোনো সাইট বিশ্বস্ত করেননি।",
     "popup.trusted.remove": "সরান",
     "popup.trusted.removeAria": "{host} বিশ্বস্ত তালিকা থেকে সরান",
+    "popup.feedback.h": "সমস্যা জানান",
+    "popup.feedback.text": "ভুল সতর্কতা দেখেছেন, বা কোনো প্রতারণা আমরা ধরতে পারিনি? আমাদের জানান। প্রতিটি রিপোর্ট DhalGuard-কে সবার জন্য আরও ভালো করে।",
+    "popup.feedback.open": "ফিডব্যাক পাঠান",
     "popup.footer": "এই ব্রাউজারের ভেতরে সুরক্ষা দেয়। পুরো ডিভাইসের সুরক্ষা (DhalGuard DNS) পরে আসছে।",
   };
 

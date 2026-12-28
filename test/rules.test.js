@@ -243,7 +243,12 @@ test("R9: infection text + fullscreen/keyboard trap -> block; text + urgency onl
 test("R9: security article quoting scam words, and video fullscreen, stay quiet", () => {
   const article = 'Scam pages often claim "your computer is infected" and use fake Microsoft logos. Real error messages never include a phone number.';
   assert.equal(D.scarewareVerdict({ host: "blog.example.org", text: article }).level, "none");
-  assert.equal(D.scarewareVerdict({ host: "video.example.org", text: "Watch the match live", trap: ["fullscreen", "keyboard-lock"] }).level, "none");
+  // full screen alone is a video player; locking the keyboard is the browser-locker trap (user report 2026-12-28:
+  // ad redirect to a "verify you are human" page that disabled Esc and other tabs; only Task Manager closed it)
+  assert.equal(D.scarewareVerdict({ host: "video.example.org", text: "Watch the match live", trap: ["fullscreen"] }).level, "none");
+  assert.equal(D.scarewareVerdict({ host: "oq6.clickarb.example", text: "I'm not a robot", trap: ["fullscreen", "keyboard-lock"] }).reason, "keyboard-lock-trap");
+  assert.equal(D.scarewareVerdict({ host: "www.xbox.com", text: "Cloud gaming", trap: ["fullscreen", "keyboard-lock"] }).level, "none");
+  assert.equal(D.scarewareVerdict({ host: "remotedesktop.google.com", text: "Remote session", trap: ["keyboard-lock"] }).level, "none");
   assert.equal(D.scarewareVerdict({ host: "support.microsoft.com", text: "Your PC is infected? Call +1 000 555 0100 immediately" }).level, "none");
 });
 test("R9: Banglish / Bangla scare text is recognised", () => {
@@ -335,6 +340,22 @@ test("fakeCaptchaVerdict: fake Cloudflare blocked; real interstitial, real widge
   assert.equal(D.fakeCaptchaVerdict({ host: "dash.cloudflare.com", text: "Verify you are human. Cloudflare" }).level, "none");
   // the claimed-host check also fires when the page imitates a real site's interstitial wording
   assert.equal(D.fakeCaptchaVerdict({ host: "evil.top", text: "www.google.com needs to review the security of your connection" }).level, "block");
+});
+
+test("fakeCaptchaVerdict: full-page 'verify you are human' overlay without a real CAPTCHA is blocked, even on a long hacked page", () => {
+  const article = "Local news and recipes from our town. ".repeat(80);
+  // hacked-site overlay, no brand name: blocked on the overlay's own text
+  assert.equal(D.fakeCaptchaVerdict({ host: "oldblog.example", text: article, overlayText: "Verify you are human\nI'm not a robot\nContinue" }).reason, "robot-check-overlay");
+  assert.equal(D.fakeCaptchaVerdict({ host: "oldblog.example", text: article, overlayText: "Cloudflare\nVerify you are human" }).reason, "captcha-overlay");
+  assert.equal(D.fakeCaptchaVerdict({ host: "oldblog.example", text: article, overlayText: "আমি রোবট নই" }).level, "block");
+  // a real provider on the page (iframe/script or challenge path) is never blocked
+  assert.equal(D.fakeCaptchaVerdict({ host: "shop.example", text: article, overlayText: "Press & Hold to confirm you are a human", realCaptchaFrame: true }).level, "none");
+  assert.equal(D.fakeCaptchaVerdict({ host: "shop.example", text: article, overlayText: "Verify you are human", cfChallengeScript: true }).level, "none");
+  // ordinary full-page overlays (cookie wall, newsletter, age gate) are left alone
+  assert.equal(D.fakeCaptchaVerdict({ host: "news.example", text: article, overlayText: "We use cookies. Accept all / Reject" }).level, "none");
+  assert.equal(D.fakeCaptchaVerdict({ host: "shop.example", text: article, overlayText: "Are you over 18? Yes / No" }).level, "none");
+  // a huge overlay is a page layout, not a challenge box
+  assert.equal(D.fakeCaptchaVerdict({ host: "blog.example", text: article, overlayText: "How to verify you are human online. " + article }).level, "none");
 });
 
 test("clickfix: macOS bash -c $(curl) lure blocked; install docs and articles stay quiet", () => {

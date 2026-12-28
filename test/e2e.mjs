@@ -103,6 +103,7 @@ const expectLevel = (file, host, level) => async () => {
 };
 await check("Fake Cloudflare 'I'm not a robot' (ClickFix stage 1, before any click) -> block", expectLevel("fake-cloudflare.html", "mangaarb.localhost", "block"));
 await check("Real-style Cloudflare interstitial (names this site, challenge script) -> no warning", expectLevel("real-cloudflare-like.html", "shop.localhost", "none"));
+await check("Hacked-site overlay: full-page 'Verify you are human' box with no real CAPTCHA, long page underneath -> block", expectLevel("robot-overlay.html", "riverside.localhost", "block"));
 await check("R2 Bangla 'Nagad Eid bonus' page asking the Nagad PIN on another site -> block", expectLevel("demo-nagad.html", "eid-bonus.localhost", "block"));
 await check("R3 seed phrase box -> block", expectLevel("seed-phrase.html", "wallet-sync.localhost", "block"));
 await check("R5 Microsoft sign-in DOM on a non-Microsoft host -> block", expectLevel("ms-login-clone.html", "doc-share.localhost", "block"));
@@ -132,6 +133,14 @@ await check("R9 scare text -> warn; clicking 'Scan now' (fullscreen + keyboard l
   assert((await alertLevel(page)) === "block", `level=${await alertLevel(page)}`);
   const fs = await page.evaluate(() => !!document.fullscreenElement);
   assert(!fs, "page is still fullscreen");
+});
+
+await check("Browser locker (no scam text): click -> full screen + keyboard lock -> block, browser released", async () => {
+  await expectLevel("browser-locker.html", "oq6.clickarb.localhost", "none")();
+  await page.click("#play", { force: true });
+  await page.waitForTimeout(1200);
+  assert((await alertLevel(page)) === "block", `level=${await alertLevel(page)}`);
+  assert(!(await page.evaluate(() => !!document.fullscreenElement)), "page is still fullscreen");
 });
 
 await check("URL reputation stub answers 'unknown' (never blocks unknown)", async () => {

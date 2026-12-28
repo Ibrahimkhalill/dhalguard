@@ -890,6 +890,9 @@
   const SCARE_PHONE_RE = /(call|contact|dial|toll[\s-]?free|helpline|support|কল)[^.\n]{0,50}?(\+?\d[\d\s().-]{7,}\d)/i;
   const SCARE_URGENT_RE = /do not (close|restart|shut ?down|ignore|turn off)|immediately|within \d+ (minutes|hours)|(data|files|photos|passwords|bank(ing)? (details|information))[^.\n]{0,30}(will be|may be|are being|is being) (lost|deleted|stolen|exposed)|এখনই|সাথে সাথে/i;
   const SCARE_OFFICIAL = ["microsoft.com", "apple.com", "norton.com", "mcafee.com", "avast.com", "avg.com", "google.com"];
+  // services that legitimately lock the keyboard in full screen (cloud gaming, remote desktop)
+  const KEYLOCK_OK = ["xbox.com", "nvidia.com", "geforcenow.com", "amazon.com", "boosteroid.com", "now.gg", "shadow.tech",
+    "parsec.app", "anydesk.com", "teamviewer.com", "rustdesk.com", "splashtop.com", "vmware.com", "citrix.com", "cloud.com", "azure.com", "windows365.microsoft.com"];
 
   /**
    * @param {{host: string, text: string, trap?: string[]}} page
@@ -899,6 +902,13 @@
     const host = String(page.host || "").toLowerCase();
     if (SCARE_OFFICIAL.some((d) => hostMatches(host, d))) return { level: "none", reason: "official" };
     const t = String(page.text || "");
+    const trapList = (page.trap || []).filter(Boolean);
+    // Keyboard lock (Esc, Alt+Tab, Ctrl+W, Ctrl+T captured while full screen) is how scam pages make
+    // the browser look frozen: no other tab, Esc does nothing, only Task Manager closes it. Ordinary
+    // sites never lock the keyboard; cloud-gaming and remote-desktop services do, and are listed.
+    if (trapList.includes("keyboard-lock") && !KEYLOCK_OK.some((d) => hostMatches(host, d))) {
+      return { level: "block", reason: "keyboard-lock-trap", hits: ["browser trap: " + trapList.join(", ")], phone: null };
+    }
     const infect = SCARE_INFECT_RE.exec(t);
     if (!infect) return { level: "none" };
     const phone = SCARE_PHONE_RE.exec(t);
@@ -935,8 +945,22 @@
       return { level: "block", reason: "claimed-host", claimed: m[1].toLowerCase(), signals: [`"${m[1]}" ≠ ${host}`] };
     }
     if (reg === "cloudflare.com" || page.realCaptchaFrame || page.cfChallengeScript) return { level: "none" };
-    const brand = /cloudflare|turnstile|recaptcha|hcaptcha|google captcha/i.exec(low);
-    const ask = /i['’]?m not a robot|i am not a robot|verify (that )?you are (a )?human|verifying you are human|human verification|confirm you are human|press & hold|আমি রোবট নই/i.exec(low);
+    const BRAND_RE = /cloudflare|turnstile|recaptcha|hcaptcha|google captcha/i;
+    const ASK_RE = /i['’]?m not a robot|i am not a robot|verify (that )?you are (a )?human|verifying you are human|human verification|confirm you are human|press & hold|আমি রোবট নই|আপনি মানুষ/i;
+    // A box drawn over the whole page (position fixed, covering the viewport) that asks you to prove
+    // you are human, with no real widget from a CAPTCHA provider: the hacked-site ClickFix overlay.
+    // Its own text is judged, so the hacked site's long article underneath doesn't hide it. A real
+    // CAPTCHA always comes from its provider (iframe or script), which returns "none" above.
+    const overlay = String(page.overlayText || "").slice(0, 3000);
+    if (overlay.trim() && overlay.trim().length <= 1500) {
+      const oAsk = ASK_RE.exec(overlay.toLowerCase());
+      if (oAsk) {
+        const oBrand = BRAND_RE.exec(overlay.toLowerCase());
+        return { level: "block", reason: oBrand ? "captcha-overlay" : "robot-check-overlay", signals: [oBrand ? oBrand[0] : "full-page cover", oAsk[0]] };
+      }
+    }
+    const brand = BRAND_RE.exec(low);
+    const ask = ASK_RE.exec(low);
     if (!brand || !ask) return { level: "none" };
     // only challenge-sized pages: an article ABOUT captchas is long and left alone
     if (text.trim().length > 1500) return { level: "none" };

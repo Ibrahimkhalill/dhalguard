@@ -91,7 +91,7 @@ The Edge Add-ons version is in review. Until it is live, use the same zip and st
 
 Download **`dhalguard-<version>-firefox.zip`**, open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on** and pick the zip. Firefox removes temporary add-ons when it restarts; a signed Firefox version is planned.
 
-**Check your download (optional):** each release lists SHA-256 checksums. In PowerShell: `Get-FileHash .\dhalguard-0.10.0-chrome.zip`.
+**Check your download (optional):** each release lists SHA-256 checksums. In PowerShell: `Get-FileHash .\dhalguard-<version>-chrome.zip`.
 
 ## Privacy in one paragraph
 
@@ -120,7 +120,7 @@ The full extension source is in this repository, so anyone can check what it doe
 | [`src/content/`](src/content/) | What runs on each page: the checks, the warning UI, the clipboard and pop-up guards |
 | [`src/background.js`](src/background.js) | The service worker: blocklist rules, download checks, pop-up safety net |
 | [`src/blocklist/`](src/blocklist/) | The bundled list of known dangerous domains and its licences |
-| [`test/`](test/) | 188 unit tests and the browser end-to-end tests |
+| [`test/`](test/) | 189 unit tests and the browser end-to-end tests |
 | [`benchmark/`](benchmark/) | The test suite and real-world measurements behind [docs/BENCHMARK.md](docs/BENCHMARK.md) |
 
 ### Build from source
