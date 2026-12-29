@@ -17,24 +17,24 @@ function fakeApi(initial = {}) {
 
 test("defaults: every guard on for a fresh install", async () => {
   const s = await S.load(fakeApi());
-  assert.deepEqual(s, { clickfix: true, lookalike: true, blocklist: true, popups: true, downloads: true, lang: "auto" });
+  assert.deepEqual(s, { clickfix: true, lookalike: true, blocklist: true, adblock: true, popups: true, downloads: true, lang: "auto" });
   assert.equal(S.anyGuardOn(s), true);
 });
 
 test("normalize ignores unknown keys and wrong types (a corrupt store cannot disable a guard)", () => {
-  assert.deepEqual(S.normalize({ clickfix: "no", lookalike: 0, evil: true }), { clickfix: true, lookalike: true, blocklist: true, popups: true, downloads: true, lang: "auto" });
-  assert.deepEqual(S.normalize(null), { clickfix: true, lookalike: true, blocklist: true, popups: true, downloads: true, lang: "auto" });
-  assert.deepEqual(S.normalize({ clickfix: false }), { clickfix: false, lookalike: true, blocklist: true, popups: true, downloads: true, lang: "auto" });
+  assert.deepEqual(S.normalize({ clickfix: "no", lookalike: 0, evil: true }), { clickfix: true, lookalike: true, blocklist: true, adblock: true, popups: true, downloads: true, lang: "auto" });
+  assert.deepEqual(S.normalize(null), { clickfix: true, lookalike: true, blocklist: true, adblock: true, popups: true, downloads: true, lang: "auto" });
+  assert.deepEqual(S.normalize({ clickfix: false }), { clickfix: false, lookalike: true, blocklist: true, adblock: true, popups: true, downloads: true, lang: "auto" });
 });
 
 test("save merges a patch and persists only known keys", async () => {
   const api = fakeApi();
   await S.save(api, { clickfix: false, junk: 1 });
-  assert.deepEqual(api.store.settings, { clickfix: false, lookalike: true, blocklist: true, popups: true, downloads: true, lang: "auto" });
+  assert.deepEqual(api.store.settings, { clickfix: false, lookalike: true, blocklist: true, adblock: true, popups: true, downloads: true, lang: "auto" });
   await S.save(api, { lookalike: false });
-  assert.deepEqual(api.store.settings, { clickfix: false, lookalike: false, blocklist: true, popups: true, downloads: true, lang: "auto" });
+  assert.deepEqual(api.store.settings, { clickfix: false, lookalike: false, blocklist: true, adblock: true, popups: true, downloads: true, lang: "auto" });
   assert.equal(S.anyGuardOn(api.store.settings), true);
-  await S.save(api, { blocklist: false, popups: false, downloads: false });
+  await S.save(api, { blocklist: false, adblock: false, popups: false, downloads: false });
   assert.equal(S.anyGuardOn(api.store.settings), false);
 });
 

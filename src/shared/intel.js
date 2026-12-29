@@ -1,6 +1,6 @@
 /* DhalGuard — bundled threat-intel DEFAULTS (data, not code).
  *
- * Source: reports/Phishing defense plan Bangladesh.md (Interisle Phishing Landscape 2025,
+ * Sources: public phishing research (Interisle Phishing Landscape 2025,
  * APWG Q4 2025, Forescout, Netcraft, Unit 42). These are PRIORS: they only add weight to a
  * page that already asks for a secret. Nothing here blocks a site on its own.
  *

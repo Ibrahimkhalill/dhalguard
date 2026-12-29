@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "_comment": "Known-harmful extension IDs, each with a public source. Never add an ID without a public source AND a check that the CURRENT version is still harmful (many hijacked extensions were later cleaned). Matched by store ID. Entry: {id, name, source, added, en, bn}. Will move to the signed intel-plane list (D12).",
+  "_comment": "Known-harmful extension IDs, each with a public source. Never add an ID without a public source AND a check that the CURRENT version is still harmful (many hijacked extensions were later cleaned). Matched by store ID. Entry: {id, name, source, added, en, bn}.",
   "updated": "2026-12-24",
   "extensions": [
     {

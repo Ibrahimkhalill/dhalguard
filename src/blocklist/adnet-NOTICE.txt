@@ -1,0 +1,11 @@
+Third-party ad-network domains in adnet-ads.txt are extracted from:
+
+  EasyList — https://easylist.to/   (||domain^ network rules only)
+
+EasyList is dual-licensed under the GNU General Public License v3.0
+and the Creative Commons Attribution-ShareAlike 3.0 Unported License (CC BY-SA 3.0):
+https://creativecommons.org/licenses/by-sa/3.0/ . This data is distributed under CC BY-SA 3.0.
+Changes: only whole-domain (||domain^) rules were extracted; cosmetic, path, exception and
+site-scoped rules were dropped, and brand, payment-gateway, government, user-content and
+first-party (YouTube, Facebook/Meta) domains were removed. Domains normalized and deduplicated.
+Built 2026-12-28 from EasyList 202612281437.

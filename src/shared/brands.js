@@ -15,7 +15,7 @@
  *             the brand is skipped for them and the page is judged by the other rules.
  *   ignore    real words one edit away from a keyword, never treated as a typo-squat.
  *
- * Domain verification (2026-12-24), see reports/Phishing defense plan Bangladesh.md:
+ * Domain verification (2026-12-24):
  *   W = Wikidata P856 official website, C = curl reached the brand's live site,
  *   R = restricted-registration ccTLD (.com.bd / .gov.bd: only the entity can register),
  *   M = medium confidence (cert SAN / developer docs) — to be confirmed in a real payment.

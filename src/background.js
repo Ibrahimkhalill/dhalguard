@@ -167,6 +167,19 @@ api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return true;
   }
 
+  // "Leave this page" on our blocked page: close the tab outright. The block page is often reached by
+  // a redirect / pop-under, so history.back() just loops straight back onto the dangerous site. If it
+  // is the only tab in its window we don't close it (that would shut the whole browser) — we answer
+  // false and the page blanks itself instead. Same top-level-only guard as "Continue anyway".
+  if (msg.type === "close-tab" && sender.frameId === 0 &&
+      (sender.url || "").startsWith(api.runtime.getURL("src/blocked/"))) {
+    const tab = sender.tab;
+    api.tabs.query({ windowId: tab.windowId })
+      .then((tabs) => ((tabs && tabs.length > 1) ? api.tabs.remove(tab.id).then(() => true) : false))
+      .then(sendResponse, () => sendResponse(false));
+    return true;
+  }
+
   // Search-result badges: which of these result hosts are in the bundled dangerous-site list?
   // Local lookup only; the reply is the subset that is listed. Top frame of our own content script.
   if (msg.type === "check-hosts" && Array.isArray(msg.hosts) && sender.frameId === 0) {
@@ -307,12 +320,19 @@ const syncCustom = () => (dnrQueue = dnrQueue.then(async () => {
   const { customBlock } = await api.storage.local.get({ customBlock: [] });
   await globalThis.HamyraBlocklist.syncCustom(api, customBlock);
 }).catch((e) => console.warn("DhalGuard: custom block list sync failed", e)));
+// Malvertising / pop-under ad-network block (settings.adblock), in the same queue.
+const syncAdnet = () => (dnrQueue = dnrQueue.then(async () => {
+  if (!globalThis.HamyraBlocklist) return;
+  const s = await S.load(api);
+  await globalThis.HamyraBlocklist.syncAdnet(api, s.adblock);
+}).catch((e) => console.warn("DhalGuard: ad-network block sync failed", e)));
 
 api.storage.onChanged.addListener((changes, area) => {
   if (area === "local" && changes[S.KEY]) {
     refreshIcon().catch(() => {});
     const o = changes[S.KEY].oldValue || {}, n = changes[S.KEY].newValue || {};
     if (o.blocklist !== n.blocklist) syncBlocklist();
+    if (o.adblock !== n.adblock) syncAdnet();
   }
   if (area === "local" && changes.customBlock) syncCustom();
 });
@@ -321,11 +341,12 @@ api.storage.onChanged.addListener((changes, area) => {
 // a newer signed config may carry dangerous sites found after this release: rebuild the rules then
 const refreshConfig = () => globalThis.HamyraConfig.refresh(api).then((r) => { if (r && r.ok) syncBlocklist(); }).catch(() => {});
 api.alarms?.onAlarm.addListener((a) => { if (a.name === "hs-config") refreshConfig(); });
-api.runtime.onStartup?.addListener(() => { refreshIcon().catch(() => {}); refreshConfig(); syncBlocklist(); syncCustom(); });
+api.runtime.onStartup?.addListener(() => { refreshIcon().catch(() => {}); refreshConfig(); syncBlocklist(); syncCustom(); syncAdnet(); });
 api.runtime.onInstalled.addListener(() => {
   refreshIcon().catch(() => {});
   refreshConfig();
   syncBlocklist();
   syncCustom();
+  syncAdnet();
   api.alarms?.create("hs-config", { periodInMinutes: 24 * 60 });
 });

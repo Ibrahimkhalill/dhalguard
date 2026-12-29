@@ -158,13 +158,20 @@ await check(`Shipped blocklist installed as DNR rules (${blocklistMeta.count} do
   while (Date.now() - t0 < 60000) {
     st = await sw.evaluate(async () => ({
       v: (await chrome.storage.local.get("blocklistVersion")).blocklistVersion,
-      n: (await chrome.declarativeNetRequest.getDynamicRules()).length,
+      n: (await chrome.declarativeNetRequest.getDynamicRules()).filter((r) => r.id >= HamyraBlocklist.BASE_ID && r.id <= 199999).length,
+      ad: (await chrome.declarativeNetRequest.getDynamicRules()).filter((r) => r.id >= HamyraBlocklist.ADNET_BASE && r.id <= HamyraBlocklist.ADNET_MAX).length,
     }));
     if (st.v) break;
     await new Promise((r) => setTimeout(r, 250));
   }
   const want = 2 * Math.ceil(blocklistMeta.count / (await sw.evaluate(() => HamyraBlocklist.CHUNK))) + (await sw.evaluate(() => HamyraBlocklist.TEST_URLS.length));
   assert(String(st.v).startsWith(blocklistMeta.version + "+r") && st.n === want, `state=${JSON.stringify(st)} want ${want} rules`);
+  let ad = st.ad;
+  for (let i = 0; i < 120 && !ad; i++) {
+    await new Promise((r) => setTimeout(r, 250));
+    ad = await sw.evaluate(async () => (await chrome.declarativeNetRequest.getDynamicRules()).filter((r) => r.id >= HamyraBlocklist.ADNET_BASE && r.id <= HamyraBlocklist.ADNET_MAX).length);
+  }
+  assert(ad > 0, "ad-network rules not installed");
   results.push(["INFO", "blocklist install time (since worker start, upper bound)", `${Date.now() - t0} ms`]);
 });
 
@@ -500,6 +507,7 @@ await check("All guards OFF -> status 'Protection off' + grey logo + DNR rules r
   await tabTo(popup, "protect");
   await popup.click("label:has(#guard-lookalike)");
   await popup.click("label:has(#guard-blocklist)");
+  await popup.click("label:has(#guard-adblock)");
   await popup.click("label:has(#guard-popups)");
   await popup.click("label:has(#guard-downloads)");
   await popup.waitForSelector("#status.off");
@@ -511,6 +519,7 @@ await check("All guards OFF -> status 'Protection off' + grey logo + DNR rules r
   await popup.click("label:has(#guard-clickfix)");
   await popup.click("label:has(#guard-lookalike)");
   await popup.click("label:has(#guard-blocklist)");
+  await popup.click("label:has(#guard-adblock)");
   await popup.click("label:has(#guard-popups)");
   await popup.click("label:has(#guard-downloads)");
   await popup.waitForSelector("#status.on:has-text('Protection on')");

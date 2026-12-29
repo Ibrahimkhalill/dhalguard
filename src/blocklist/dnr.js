@@ -158,6 +158,77 @@
     return true;
   }
 
+  // ---- Malvertising / pop-under ad-network block (settings.adblock). The pop-up and forced-
+  // redirect scripts on piracy / streaming / gambling / adult sites are served by a handful of ad
+  // networks (src/blocklist/adnet.txt). Blocking the network's REQUEST (its script or iframe) stops
+  // the pop before it can run — the same thing uBlock Origin does — so no secret field is needed and
+  // cross-origin ad iframes (which the in-page hook cannot reach) are covered too. Separate rule-id
+  // range and its own toggle; the dangerous-site list and the user's block list are untouched.
+  // Two bundled lists feed this: the hand-curated seed (adnet.txt — pop-under / malvertising nets) and
+  // the generated EasyList ad-network list (adnet-ads.txt — banner / video / pop-under ad servers).
+  // For BOTH, a top-level navigation to the ad domain is REDIRECTED to our own "scam-ad blocked" page
+  // (not left to the browser's raw ERR_BLOCKED_BY_CLIENT screen, which unhelpfully tells the user to
+  // disable their extensions). This is what actually kills forced redirects and pop-unders: the pop
+  // script navigates the tab (or a new tab) to a loader like luugy.com, which 302s on to a gambling /
+  // scam page; catching that main_frame request breaks the chain at hop one, and our page shows why
+  // and offers "Leave". Seed rules start at ADNET_BASE, ad rules at ADNET_ADS.
+  const ADNET_BASE = 210000, ADNET_ADS = 211000, ADNET_MAX = 219999, ADNET_VERSION_KEY = "adnetVersion", ADNET_RULES_REV = "4";
+  // Everything the pop can arrive as, except main_frame (handled separately so the user sees why).
+  const ADNET_RES = ["sub_frame", "script", "xmlhttprequest", "image", "object", "ping", "websocket", "media", "font", "stylesheet", "other"];
+
+  /** Pure: ad-network domains -> DNR rules. Sub-resources are always blocked; mainFrame true also
+   * redirects a top-level navigation to the domain to our "scam-ad blocked" page (so a forced
+   * redirect / pop-under lands there, not on the gambling site); false leaves main_frame alone. */
+  function buildAdnetRules(domains, blockedPage, { startId = ADNET_BASE, mainFrame = true, chunk = CHUNK } = {}) {
+    const rules = [];
+    let id = startId;
+    for (let i = 0; i < domains.length; i += chunk) {
+      const requestDomains = domains.slice(i, i + chunk);
+      rules.push({
+        id: id++, priority: 1,
+        action: { type: "block" },
+        condition: { requestDomains, resourceTypes: ADNET_RES },
+      });
+      if (mainFrame) {
+        rules.push({
+          id: id++, priority: 1,
+          action: { type: "redirect", redirect: { regexSubstitution: blockedPage + "?r=ad#\\0" } },
+          condition: { regexFilter: "^https?://.*", requestDomains, resourceTypes: ["main_frame"] },
+        });
+      }
+      if (id > ADNET_MAX) throw new Error("adnet list too large for the reserved rule-id range");
+    }
+    return rules;
+  }
+
+  const adnetIds = (rules) => rules.map((r) => r.id).filter((id) => id >= ADNET_BASE && id <= ADNET_MAX);
+  const fetchList = async (api, p) => parseList(await (await fetch(api.runtime.getURL(p))).text());
+
+  /** Install / refresh / remove the ad-network block rules to match `enabled` and the bundled lists. */
+  async function syncAdnet(api, enabled) {
+    const dnr = api.declarativeNetRequest;
+    if (!dnr) return { ok: false, reason: "no-dnr" };
+    const existing = adnetIds(await dnr.getDynamicRules());
+    if (!enabled) {
+      if (existing.length) await dnr.updateDynamicRules({ removeRuleIds: existing });
+      await api.storage.local.remove(ADNET_VERSION_KEY);
+      return { ok: true, installed: 0 };
+    }
+    const seed = await fetchList(api, "src/blocklist/adnet.txt");
+    const ads = await fetchList(api, "src/blocklist/adnet-ads.txt").catch(() => []);
+    const want = `r${ADNET_RULES_REV}+s${seed.length}+a${ads.length}`;
+    const held = (await api.storage.local.get({ [ADNET_VERSION_KEY]: null }))[ADNET_VERSION_KEY];
+    if (held === want && existing.length) return { ok: true, installed: existing.length, unchanged: true };
+    const page = api.runtime.getURL("src/blocked/blocked.html");
+    const rules = [
+      ...buildAdnetRules(seed, page, { startId: ADNET_BASE, mainFrame: true }),
+      ...buildAdnetRules(ads, page, { startId: ADNET_ADS, mainFrame: true }),
+    ];
+    await dnr.updateDynamicRules({ removeRuleIds: existing, addRules: rules });
+    await api.storage.local.set({ [ADNET_VERSION_KEY]: want });
+    return { ok: true, installed: rules.length, domains: seed.length + ads.length };
+  }
+
   /** Pure: is `host` or one of its parent domains in the set? (same match as DNR requestDomains) */
   function listedIn(set, host) {
     const labels = String(host || "").toLowerCase().replace(/\.$/, "").split(".");
@@ -182,7 +253,8 @@
   }
 
   const mod = { buildRules, parseList, applyDelta, sync, allowHost, listedIn, lookupHosts, TEST_URLS, CHUNK, BASE_ID, VERSION_KEY,
-    normalizeHost, buildCustomRules, syncCustom, CUSTOM_BASE, CUSTOM_LIMIT };
+    normalizeHost, buildCustomRules, syncCustom, CUSTOM_BASE, CUSTOM_LIMIT,
+    buildAdnetRules, syncAdnet, adnetIds, ADNET_BASE, ADNET_ADS, ADNET_MAX, ADNET_VERSION_KEY, ADNET_RES };
   if (typeof module !== "undefined" && module.exports) module.exports = mod;
   else root.HamyraBlocklist = mod;
 })(typeof globalThis !== "undefined" ? globalThis : this);

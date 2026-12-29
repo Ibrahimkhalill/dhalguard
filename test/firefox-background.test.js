@@ -113,8 +113,8 @@ test("Firefox background: check-url answers unknown from the stub", async () => 
 
 test("Firefox background: switching every guard off sets the grey icon", async () => {
   const { browser, listeners, calls } = loadFirefoxBackground();
-  await browser.storage.local.set({ settings: { clickfix: false, lookalike: false, blocklist: false, popups: false, downloads: false } });
-  listeners.onChanged[0]({ settings: { newValue: { clickfix: false, lookalike: false, blocklist: false, popups: false, downloads: false } } }, "local");
+  await browser.storage.local.set({ settings: { clickfix: false, lookalike: false, blocklist: false, adblock: false, popups: false, downloads: false } });
+  listeners.onChanged[0]({ settings: { newValue: { clickfix: false, lookalike: false, blocklist: false, adblock: false, popups: false, downloads: false } } }, "local");
   await tick();
   const icon = calls.filter(([k]) => k === "icon").pop();
   assert.ok(icon && icon[1].path[16].includes("icon-off"), JSON.stringify(icon));

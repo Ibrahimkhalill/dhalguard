@@ -108,7 +108,7 @@ button.link { background: none; border: 0; padding: 0; color: var(--accent-text)
 .legend { display: flex; justify-content: space-between; gap: 6px; margin-top: 8px; font-size: 12px; color: var(--muted); }
 .legend b { color: var(--text); font-weight: 700; }
 .legend .dot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 5px; vertical-align: 0; }
-.dot.s { background: #22c55e; } .dot.w { background: var(--warn); } .dot.b { background: var(--danger); }
+.dot.s { background: #22c55e; } .dot.w { background: var(--warn); } .dot.b { background: var(--danger); } .dot.p { background: #94a3b8; }
 .act-note { margin-top: 10px; }
 .action { border-color: color-mix(in srgb, var(--warn) 55%, var(--line)); background: color-mix(in srgb, var(--warn) 8%, var(--card)); }
 .action p { margin: 0 0 8px; font-size: 13px; }

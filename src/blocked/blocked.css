@@ -1,18 +1,91 @@
-:root { color-scheme: light; }
-body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0f172a;
-  font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif; color: #0f172a; }
-.card { max-width: 600px; margin: 24px; background: #fff; border-radius: 14px; padding: 22px 26px;
-  border-top: 6px solid var(--danger, #dc2626); box-shadow: 0 24px 64px rgba(0,0,0,.45); }
-.head { display: flex; gap: 14px; align-items: center; }
-.brand { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--cyan, #06b6d4); font-weight: 700; }
-h1 { font-size: 21px; margin: 2px 0 0; line-height: 1.3; }
-.host { font: 600 16px/1.4 ui-monospace, Consolas, monospace; background: #fef2f2; color: #991b1b;
-  border-radius: 8px; padding: 8px 10px; word-break: break-all; }
-.why { font-size: 13px; color: #64748b; background: #f1f5f9; border-radius: 8px; padding: 8px 10px; }
-.actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 6px; }
-button { font: inherit; border-radius: 9px; padding: 10px 16px; cursor: pointer; border: 1px solid transparent; }
-.primary { background: var(--cyan, #06b6d4); color: var(--ink, #0f172a); font-weight: 700; }
-.ghost { background: transparent; color: #475569; border-color: #cbd5e1; }
-.link { background: none; border: 0; padding: 0; color: #b91c1c; text-decoration: underline; font-size: 13px; }
-.small { font-size: 13px; color: #475569; }
-.url { word-break: break-all; font-family: ui-monospace, Consolas, monospace; }
+/* DhalGuard block page — a calm, standard interstitial (uBlock-Origin style): a warning icon, the
+ * blocked host, a short reason, and clear actions. Light and dark, accent = Hamyra cyan. The theme
+ * script sets --cyan / --ink / --danger on <html>; the fallbacks below keep it readable without it. */
+:root {
+  color-scheme: light dark;
+  --accent: var(--cyan, #06b6d4);
+  --warn: var(--danger, #dc2626);
+  --bg: #f3f4f6;
+  --surface: #ffffff;
+  --border: #e2e8f0;
+  --ink-1: #0f172a;
+  --ink-2: #475569;
+  --ink-3: #64748b;
+  --code-bg: #f8fafc;
+  --btn-2-bg: #e2e8f0;
+  --btn-2-ink: #1e293b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b1220;
+    --surface: #111b2e;
+    --border: #243244;
+    --ink-1: #e8eef7;
+    --ink-2: #aab6c7;
+    --ink-3: #8595a9;
+    --code-bg: #0c1626;
+    --btn-2-bg: #233249;
+    --btn-2-ink: #dbe6f3;
+  }
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; display: grid; place-items: center;
+  padding: 40px 16px; background: var(--bg); color: var(--ink-1);
+  font: 15px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+}
+#root {
+  width: 100%; max-width: 600px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: 16px;
+  padding: 36px 34px 28px; box-shadow: 0 10px 40px rgba(2, 8, 23, .12);
+}
+
+.icon { display: block; margin: 0 auto 10px; color: var(--warn); }
+.brand {
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  font-size: 12px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 14px;
+}
+.brand img { border-radius: 4px; }
+
+h1 { font-size: 23px; line-height: 1.25; margin: 0 0 14px; text-align: center; font-weight: 700; }
+
+.code {
+  font: 500 14px/1.45 ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px;
+  padding: 11px 13px; word-break: break-all; margin: 0 0 16px;
+}
+.host { color: var(--warn); font-weight: 600; }
+
+#body { color: var(--ink-2); margin: 0 0 16px; }
+
+.why {
+  font-size: 13px; line-height: 1.5; color: var(--ink-3);
+  border-left: 3px solid var(--border); padding: 2px 0 2px 12px; margin: 0 0 20px;
+}
+
+.actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
+button { font: inherit; border-radius: 10px; cursor: pointer; border: 1px solid transparent; transition: filter .12s, background .12s; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.primary { background: var(--accent); color: #06283d; font-weight: 700; padding: 11px 20px; }
+.primary:hover { filter: brightness(1.06); }
+.secondary { background: var(--btn-2-bg); color: var(--btn-2-ink); padding: 11px 18px; }
+.secondary:hover { filter: brightness(.97); }
+
+#more { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--border); }
+.small { font-size: 13px; line-height: 1.5; color: var(--ink-3); margin: 0 0 12px; }
+.url { color: var(--ink-2); }
+.link {
+  background: none; border: 0; padding: 4px 0; color: var(--ink-3);
+  text-decoration: underline; text-underline-offset: 2px; font-size: 13px;
+}
+.link:hover { color: var(--warn); }
+.link:disabled { opacity: .5; cursor: default; text-decoration: none; }
+
+@media (max-width: 420px) {
+  #root { padding: 28px 20px 22px; }
+  h1 { font-size: 20px; }
+  .actions { justify-content: stretch; }
+  .actions button { flex: 1; }
+}

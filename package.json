@@ -1,6 +1,6 @@
 {
   "name": "dhalguard-extension",
-  "version": "0.10.1",
+  "version": "0.11.0",
   "private": true,
   "license": "Apache-2.0",
   "description": "DhalGuard browser extension (MV3, Chrome + Firefox)",
@@ -13,6 +13,7 @@
     "package": "node tools/package.mjs",
     "psl": "node tools/gen-psl.mjs",
     "blocklist": "node tools/gen-blocklist.mjs",
+    "adnet": "node tools/gen-adnet.mjs",
     "bench": "node benchmark/run.mjs",
     "bench:real": "node benchmark/realworld.mjs",
     "bench:amtso": "node benchmark/amtso.mjs",

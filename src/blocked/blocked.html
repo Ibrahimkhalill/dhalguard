@@ -3,28 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <title>DhalGuard</title>
   <link rel="stylesheet" href="blocked.css">
 </head>
 <body>
-  <main class="card" role="alert">
-    <div class="head">
-      <img src="/icons/icon-48.png" alt="" width="40" height="40">
-      <div>
-        <div class="brand">DhalGuard</div>
-        <h1 id="title" data-i18n="blocked.title"></h1>
-      </div>
+  <main id="root" role="alert">
+    <svg class="icon" viewBox="0 0 24 24" width="64" height="64" aria-hidden="true">
+      <path fill="currentColor" d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"></path>
+    </svg>
+    <div class="brand">
+      <img src="/icons/icon-48.png" alt="" width="18" height="18">
+      <span>DhalGuard</span>
     </div>
-    <p class="host" id="host"></p>
+    <h1 id="title" data-i18n="blocked.title"></h1>
+    <p class="host code" id="host"></p>
     <p id="body" data-i18n="blocked.body"></p>
     <p class="why" id="why" data-i18n="blocked.why"></p>
     <div class="actions">
+      <button type="button" class="secondary" id="details" data-i18n="blocked.details"></button>
       <button type="button" class="primary" id="back" data-i18n="blocked.back"></button>
-      <button type="button" class="ghost" id="details" data-i18n="blocked.details"></button>
     </div>
     <div id="more" hidden>
       <p class="small" data-i18n="blocked.detailsText"></p>
-      <p class="small url" id="url"></p>
+      <p class="small code url" id="url"></p>
       <button type="button" class="link" id="continue" data-i18n="blocked.continue"></button>
     </div>
   </main>

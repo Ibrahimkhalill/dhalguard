@@ -36,6 +36,7 @@ Free and open source, for Chrome, Edge and Firefox, in English and বাংল�
 | **ClickFix**: "verify you are human" pages that put a command in your clipboard and ask you to paste it into Run, PowerShell or Terminal | Blocked, and the command is removed from your clipboard |
 | **Data theft on the page**: passwords or card numbers sent to a Telegram bot or another site, card skimmers, crypto wallet drainers, seed-phrase pages | Request stopped, warning shown |
 | **Pop-up ad tabs** that open a scam page when you click anywhere | The tab is closed quietly |
+| **Ad networks behind pop-unders and scam redirects**: about 54,000 third-party ad-network domains from EasyList (YouTube and Facebook's own ads are left alone; can be turned off in Settings) | The ad never loads; if a link sends you to one, you see our page instead |
 | **Risky downloads** started from a page we already warned about | Paused until you decide |
 | **Harmful extensions** you already have installed (optional check) | Risky ones listed with the reason |
 
@@ -54,7 +55,7 @@ Many "safe internet" services filter at the network: they work only on one mobil
 
 ## Real-world results
 
-These are measured on real websites we did not write, in a throwaway browser profile. Full method, confidence intervals and limits: **[docs/BENCHMARK.md](docs/BENCHMARK.md)**.
+These are measured on real websites we did not write, in a throwaway browser profile. They were measured on version 0.10.0, before the ad-network blocker was added in 0.11.0. Full method, confidence intervals and limits: **[docs/BENCHMARK.md](docs/BENCHMARK.md)**.
 
 | What we measured | Result |
 |---|---|
@@ -120,7 +121,7 @@ The full extension source is in this repository, so anyone can check what it doe
 | [`src/content/`](src/content/) | What runs on each page: the checks, the warning UI, the clipboard and pop-up guards |
 | [`src/background.js`](src/background.js) | The service worker: blocklist rules, download checks, pop-up safety net |
 | [`src/blocklist/`](src/blocklist/) | The bundled list of known dangerous domains and its licences |
-| [`test/`](test/) | 189 unit tests and the browser end-to-end tests |
+| [`test/`](test/) | 195 unit tests and 65 browser end-to-end tests |
 | [`benchmark/`](benchmark/) | The test suite and real-world measurements behind [docs/BENCHMARK.md](docs/BENCHMARK.md) |
 
 ### Build from source
@@ -174,4 +175,4 @@ Code: [Apache License 2.0](LICENSE). You may use, change and share it, including
 
 The **DhalGuard name and logo are not covered** by the license (Apache 2.0, section 6): a fork must use its own name and icon. See [TRADEMARKS.md](TRADEMARKS.md) and [NOTICE](NOTICE).
 
-<sub>DhalGuard is made by Hamyra in Bangladesh. Blocklist data: CERT Polska, Phishing.Database (MIT), Polkadot.js phishing list (Apache-2.0), PhishDestroy destroylist (CC BY 4.0); full notices ship in the extension (`src/blocklist/NOTICE.txt`). Phishing test sample: PhreshPhish (Dalton et al., 2025, CC BY 4.0). Tranco list for popular sites.</sub>
+<sub>DhalGuard is made by Hamyra in Bangladesh. Blocklist data: CERT Polska, Phishing.Database (MIT), Polkadot.js phishing list (Apache-2.0), PhishDestroy destroylist (CC BY 4.0); ad-network domains from EasyList (CC BY-SA 3.0, `src/blocklist/adnet-NOTICE.txt`); full notices ship in the extension (`src/blocklist/NOTICE.txt`). Phishing test sample: PhreshPhish (Dalton et al., 2025, CC BY 4.0). Tranco list for popular sites.</sub>

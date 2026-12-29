@@ -90,7 +90,7 @@
       const d = activity.days[dayKey(new Date(Date.now() - i * 86400000))];
       if (d) { p += d.p || 0; pw += d.pw || 0; pb += d.pb || 0; pp += d.pp || 0; }
     }
-    $("stat-pop").hidden = !pp; $("stat-pop").textContent = pp ? L("popup.act.popups", { n: pp }) : "";
+    $("stat-pop").hidden = !pp; $("stat-pop-n").textContent = pp || 0;
     pw = Math.max(0, pw); pb = Math.max(0, pb);
     const safe = Math.max(0, p - pw - pb), total = Math.max(p, pw + pb);
     $("stat-pages").textContent = p.toLocaleString("en-US");

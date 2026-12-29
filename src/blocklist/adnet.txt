@@ -1,0 +1,72 @@
+# DhalGuard — malvertising / pop-under ad-network block list (seed, ours).
+#
+# These are the ad networks behind the pop-up / pop-under tabs and forced redirects on
+# piracy, streaming, gambling and adult sites: the tabs that open to fake-prize, fake-update,
+# ClickFix, investment-scam and "unknown" landing pages. Blocking the network's request
+# (script / iframe) stops the pop before it runs — the same thing uBlock Origin does. This is
+# NOT a general ad blocker: mainstream display-ad exchanges (Google, Amazon, etc.) are left
+# out on purpose, to block the scam/redirect surface without breaking ordinary pages.
+#
+# License: hand-curated by the DhalGuard project (Apache-2.0). This is a SEED, not full
+# coverage; the larger EasyList-derived list is adnet-ads.txt (see adnet-NOTICE.txt).
+# One registrable domain per line; the DNR engine also matches every subdomain.
+#
+# Matched by: src/blocklist/dnr.js (syncAdnet), toggle = settings.adblock. Browser extension
+# only; the Android app never does ad-level blocking (Play VpnService policy).
+
+# --- pop-under / pop-up networks (the core of the problem) ---
+popads.net
+popcash.net
+popmyads.com
+popunder.net
+propellerads.com
+propellerclick.com
+propu.pw
+monetag.com
+adsterra.com
+adsterratech.com
+hilltopads.com
+hilltopads.net
+ad-maven.com
+admaven.net
+clickadu.com
+onclickads.net
+onclckds.com
+adcash.com
+zeropark.com
+rollerads.com
+galaksion.com
+adspyglass.com
+adsupply.com
+clicksor.com
+bidvertiser.com
+hilltopads.org
+popered.com
+
+# --- adult-site pop / redirect networks (heavy pop-under + scam redirects) ---
+exoclick.com
+exosrv.com
+juicyads.com
+trafficjunky.com
+trafficjunky.net
+trafficstars.com
+tsyndicate.com
+plugrush.com
+eroadvertising.com
+ad-center.com
+clickaine.com
+
+# --- native "chumbox" scam-content networks (one-weird-trick / fake-news ad landings) ---
+mgid.com
+revcontent.com
+mybid.io
+adnow.com
+
+# --- confirmed rotating delivery domains seen on real BD piracy sites (2026-12-28) ---
+# Monetag / PropellerAds rotate their pop-under delivery host (dataset.zone + tag.min.js). The
+# stable brand domain (monetag.com) above does not catch these throwaway hosts, so they are
+# listed by hand as they are found; EasyList/HaGeZi track the churn going forward.
+# llvpn.com = Monetag pop-under loader (tag.min.js, zone 11001780), seen on cinefreak.net
+llvpn.com
+# aarems.org = ad / pop-under loader (data-cfasync=false), seen on cinefreak.net
+aarems.org

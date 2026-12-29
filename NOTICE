@@ -9,5 +9,7 @@ not licensed under the Apache License (section 6). See TRADEMARKS.md.
 Third-party data bundled in the extension keeps its own license:
 - Blocklist data (CERT Polska, Phishing.Database (MIT), PhishDestroy destroylist (CC BY 4.0),
   polkadot-js/phishing (Apache-2.0)): see src/blocklist/NOTICE.txt.
+- Ad-network domains extracted from EasyList (https://easylist.to/), distributed under
+  CC BY-SA 3.0: see src/blocklist/adnet-NOTICE.txt. Only that list carries the share-alike terms.
 - Public Suffix List (MPL-2.0): tools/data/public_suffix_list.dat.
 - On-device model trained on PhreshPhish (T. Dalton et al., OpenText, 2025, CC BY 4.0).

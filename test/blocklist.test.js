@@ -93,6 +93,68 @@ test("sync: no declarativeNetRequest (old browser / test fake) is a no-op", asyn
   assert.deepEqual(await B.sync({}, true), { ok: false, reason: "no-dnr" });
 });
 
+test("buildAdnetRules: seed blocks the pop script/iframe AND redirects a direct nav; never main_frame-block", () => {
+  const rules = B.buildAdnetRules(["popads.net", "monetag.com"], PAGE);   // defaults: seed, mainFrame
+  assert.equal(rules.length, 2);                       // one chunk -> 1 block + 1 redirect
+  const [block, redir] = rules;
+  assert.equal(block.id, B.ADNET_BASE);
+  assert.equal(block.action.type, "block");
+  assert.ok(block.condition.resourceTypes.includes("script"), "blocks the pop-under script");
+  assert.ok(block.condition.resourceTypes.includes("sub_frame"), "blocks the pop-under iframe");
+  assert.ok(!block.condition.resourceTypes.includes("main_frame"), "main_frame is handled separately");
+  assert.deepEqual(block.condition.requestDomains, ["popads.net", "monetag.com"]);
+  assert.equal(redir.action.type, "redirect");
+  assert.equal(redir.action.redirect.regexSubstitution, PAGE + "?r=ad#\\0");
+  assert.deepEqual(redir.condition.resourceTypes, ["main_frame"]);
+});
+
+test("buildAdnetRules: the general ad list blocks sub-resources AND redirects a top-level nav to our page", () => {
+  // Regression: a forced redirect / pop-under navigates the tab to an ad loader (e.g. luugy.com) that
+  // 302s on to a gambling page. Sub-resource blocking alone misses that main_frame nav; redirect it to
+  // our own page (not the browser's raw ERR_BLOCKED_BY_CLIENT, which tells users to disable extensions).
+  const rules = B.buildAdnetRules(["doubleclick.net", "adnxs.com"], PAGE, { startId: B.ADNET_ADS });
+  assert.equal(rules.length, 2);                       // one chunk -> block sub-resources + redirect main_frame
+  const [block, nav] = rules;
+  assert.equal(block.id, B.ADNET_ADS);
+  assert.equal(block.action.type, "block");
+  assert.ok(!block.condition.resourceTypes.includes("main_frame"), "sub-resource rule stays off main_frame");
+  assert.equal(nav.action.type, "redirect", "the navigation goes to our scam-ad page, not a raw block");
+  assert.equal(nav.action.redirect.regexSubstitution, PAGE + "?r=ad#\\0");
+  assert.deepEqual(nav.condition.resourceTypes, ["main_frame"]);
+  assert.deepEqual(nav.condition.requestDomains, ["doubleclick.net", "adnxs.com"]);
+});
+
+test("buildAdnetRules: mainFrame:false leaves navigation alone (opt-out still works)", () => {
+  const rules = B.buildAdnetRules(["doubleclick.net"], PAGE, { startId: B.ADNET_ADS, mainFrame: false });
+  assert.equal(rules.length, 1);
+  assert.ok(!rules.some((r) => (r.condition.resourceTypes || []).includes("main_frame")));
+});
+
+test("buildAdnetRules: refuses lists that overflow the reserved id range", () => {
+  assert.throws(() => B.buildAdnetRules(Array.from({ length: 60000 }, (_, i) => `d${i}.x`), PAGE, { chunk: 1 }));
+});
+
+test("syncAdnet: installs seed + ad list, skips when unchanged, removes when off", async () => {
+  const files = { "adnet.txt": "# networks\npopads.net\nmonetag.com\n", "adnet-ads.txt": "# ads\ndoubleclick.net\nadnxs.com\n" };
+  global.fetch = async (url) => { const f = files[url.split("/").pop()]; return { text: async () => f }; };
+  const api = fakeApi();
+  let r = await B.syncAdnet(api, true);
+  assert.equal(r.installed, 4);                         // seed: block+redirect (2); ads: block+redirect (2)
+  assert.equal(api.dynamic.length, 4);
+  assert.ok(api.dynamic.some((x) => x.id >= B.ADNET_ADS && x.action.type === "redirect" && (x.condition.resourceTypes || []).includes("main_frame")), "ad list redirects top-level navs to our page");
+  assert.match(api.store.adnetVersion, /^r\d+\+s2\+a2$/);
+  r = await B.syncAdnet(api, true);
+  assert.equal(r.unchanged, true);
+  r = await B.syncAdnet(api, false);
+  assert.equal(api.dynamic.length, 0);
+  assert.ok(!("adnetVersion" in api.store));
+  delete global.fetch;
+});
+
+test("syncAdnet: no declarativeNetRequest is a no-op", async () => {
+  assert.deepEqual(await B.syncAdnet({}, true), { ok: false, reason: "no-dnr" });
+});
+
 test("allowHost: session allow rule outranks the block, once per host, rejects junk", async () => {
   const api = fakeApi();
   assert.equal(await B.allowHost(api, "evil.example"), true);

@@ -83,8 +83,8 @@
           <span><i class="dot s"></i><b id="stat-safe">0</b> <span data-i18n="popup.act.safe"></span></span>
           <span><i class="dot w"></i><b id="stat-warn">0</b> <span data-i18n="popup.act.warned"></span></span>
           <span><i class="dot b"></i><b id="stat-block">0</b> <span data-i18n="popup.act.blocked"></span></span>
+          <span id="stat-pop" hidden><i class="dot p"></i><b id="stat-pop-n">0</b> <span data-i18n="popup.act.popupsShort"></span></span>
         </div>
-        <p class="muted small act-pop" id="stat-pop" hidden></p>
         <p class="muted small act-note" data-i18n="popup.stats.note"></p>
       </div>
 
@@ -110,6 +110,10 @@
         <label class="toggle">
           <input type="checkbox" role="switch" id="guard-blocklist">
           <span class="txt"><b data-i18n="popup.guard.blocklist.name"></b><small data-i18n="popup.guard.blocklist.desc"></small></span>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" role="switch" id="guard-adblock">
+          <span class="txt"><b data-i18n="popup.guard.adblock.name"></b><small data-i18n="popup.guard.adblock.desc"></small></span>
         </label>
         <label class="toggle">
           <input type="checkbox" role="switch" id="guard-popups">
