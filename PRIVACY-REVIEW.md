@@ -89,6 +89,20 @@ or service worker. Site service workers are excluded (an earlier count wrongly i
   day of a static file that is the same for every user. It sends no URL, history or ID; the server
   sees only the IP and the browser's normal headers. A config that fails the Ed25519 check or is
   older than the stored one is dropped.
+- Ad hiding (0.12.0): the content script sends the class and id names used on the page (never
+  text, form values or addresses) to the extension's own background, which injects the matching
+  EasyList hiding rules into that frame. Nothing leaves the device. The YouTube module runs in the
+  page and only edits the ad entries of YouTube's player data; it sends nothing.
+- Report a scam / wrong warning (0.12.0, off until `REPORT_URL` is set in `src/shared/config.js`;
+  set from 2026-12-31 to the Worker at https://dhalguard-report.hamyra.xyz; with it null, the popup card
+  and the send path stay hidden). One POST per report,
+  only after the user presses the button and confirms. Body: kind (scam | wrong_warning), the page
+  URL cut to scheme://host/path (no query or fragment, which can hold an e-mail or token), extension
+  version, for a wrong warning the rule/reason/brand, and an optional note of at most 280 characters.
+  `credentials: "omit"`, `referrerPolicy: "no-referrer"`. A content script can send only a
+  wrong_warning for its own top-frame URL (the background replaces the URL with `sender.url`), and
+  the overlay link ignores synthetic clicks (`isTrusted`). Server (a Cloudflare Worker, not in this repository): stores
+  the report, not the IP; rate limit is a keyed hash of IP + day, kept for the current day only.
 - If server-side features are added (Web Risk full-hash confirmation, signed config, false-alarm report),
   each must be reviewed again: hash prefixes only, never URLs; reports only with the user's consent.
 - An external privacy audit is still planned.

@@ -1151,12 +1151,31 @@
     return { level: always ? "block" : "warn", ...v };
   }
 
+  /**
+   * A name on the bundled CT list (src/shared/ct-recent.js): it carries a brand keyword and first
+   * appeared in public certificate logs recently. Stand-in for "domain age" without a per-site
+   * WHOIS lookup. Warning only, and only for maxDays after the first sighting.
+   * @returns {null | {rule, kind, level:'warn', brand, reason:'new-lookalike-cert', token: days}}
+   */
+  function ctRecentVerdict(host, ct, brands, nowMs, maxDays = 30) {
+    if (!ct || !ct.hosts || !host) return null;
+    host = String(host).toLowerCase();
+    const e = ct.hosts[host] || (host.startsWith("www.") ? ct.hosts[host.slice(4)] : null);
+    if (!Array.isArray(e)) return null;
+    const brand = (brands || []).find((b) => b.id === e[0]);
+    const seen = Date.parse(e[1] + "T00:00:00Z");
+    if (!brand || !Number.isFinite(seen) || isOfficial(brand, host)) return null;
+    const days = Math.floor((nowMs - seen) / 86400000);
+    if (days < 0 || days > maxDays) return null;
+    return { rule: "R11", kind: "lookalike", level: "warn", brand, reason: "new-lookalike-cert", token: days };
+  }
+
   const api = {
     walletVerdict,
     scoreCommand, scoreLure, clickfixVerdict, consentFixVerdict,
     registrableDomain, punyDecode, unicodeHost, skeleton, editDistance,
     brandLookalike, brandClaims, isSocialLoginText, SOCIAL_IDP, phishingVerdict, impersonationVerdict, investmentScamVerdict, fakeShopVerdict, gameGeneratorVerdict, fakeHelplineVerdict,
-    secretPhraseVerdict, scarewareVerdict, bitbVerdict, popupVerdict, autoRedirectVerdict, isInstitution, fakeCaptchaVerdict, isFreeHost, isLocalHost, hostPrior, assessPage, credentialVerdict, isOfficial,
+    secretPhraseVerdict, scarewareVerdict, bitbVerdict, popupVerdict, autoRedirectVerdict, isInstitution, fakeCaptchaVerdict, isFreeHost, isLocalHost, hostPrior, assessPage, credentialVerdict, isOfficial, ctRecentVerdict,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.HamyraDetect = api;

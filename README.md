@@ -19,7 +19,7 @@ Free and open source, for Chrome, Edge and Firefox, in English and বাংল�
 
 ![Version](https://img.shields.io/github/v/release/Ibrahimkhalill/dhalguard?label=version&color=06b6d4)
 ![Manifest V3](https://img.shields.io/badge/manifest-V3-0e7490)
-![No data collected](https://img.shields.io/badge/data%20collected-none-0e7490)
+![No tracking](https://img.shields.io/badge/tracking-none-0e7490)
 ![No root certificate](https://img.shields.io/badge/HTTPS%20interception-never-0e7490)
 ![License](https://img.shields.io/badge/license-Apache--2.0-0e7490)
 
@@ -36,7 +36,9 @@ Free and open source, for Chrome, Edge and Firefox, in English and বাংল�
 | **ClickFix**: "verify you are human" pages that put a command in your clipboard and ask you to paste it into Run, PowerShell or Terminal | Blocked, and the command is removed from your clipboard |
 | **Data theft on the page**: passwords or card numbers sent to a Telegram bot or another site, card skimmers, crypto wallet drainers, seed-phrase pages | Request stopped, warning shown |
 | **Pop-up ad tabs** that open a scam page when you click anywhere | The tab is closed quietly |
-| **Ad networks behind pop-unders and scam redirects**: about 54,000 third-party ad-network domains from EasyList (YouTube and Facebook's own ads are left alone; can be turned off in Settings) | The ad never loads; if a link sends you to one, you see our page instead |
+| **Ads**: about 54,000 ad-network domains behind pop-unders and scam redirects (EasyList), ad boxes on pages, YouTube video ads and Facebook "Sponsored" posts. Each part has its own switch in Settings | The ad never loads or is hidden; if a link sends you to an ad network, you see our page instead |
+| **Scam messages**: paste or right-click an SMS, WhatsApp or Messenger text | "Scam", "Suspicious" or "No common scam signs", checked on your device |
+| **Brand-new look-alike sites**: names like a bank or wallet that first appeared in public certificate logs in the last 30 days | A warning (not a block) |
 | **Risky downloads** started from a page we already warned about | Paused until you decide |
 | **Harmful extensions** you already have installed (optional check) | Risky ones listed with the reason |
 
@@ -96,7 +98,7 @@ Download **`dhalguard-<version>-firefox.zip`**, open `about:debugging#/runtime/t
 
 ## Privacy in one paragraph
 
-DhalGuard keeps your settings, the sites you trust or block, simple counts, and for 30 days the sites where it caught something. All of it stays on your device. It makes no network requests while you browse, has no analytics, no account and no crash reporter. The "report a wrong warning" button only copies text to your clipboard; you decide whether to send it. Full policy: [dhalguard.vercel.app/privacy](https://dhalguard.vercel.app/privacy).
+DhalGuard keeps your settings, the sites you trust or block, simple counts, and for 30 days the sites where it caught something. All of it stays on your device. It makes no network requests while you browse, has no analytics, no account and no crash reporter. The only thing that ever leaves your device is a report you send yourself with **"Report this site as a scam"** or **"Wrong warning? Report it"**: the page address without anything after `?` or `#`, the version, the rule that fired and your note if you write one. Our report service does not store your IP address. Full policy: [dhalguard.vercel.app/privacy](https://dhalguard.vercel.app/privacy).
 
 ## Permissions and why
 
@@ -139,7 +141,7 @@ Load `dist/chrome` with **Load unpacked**. Developer notes: [docs/DEVELOPMENT.md
 
 ## Report a wrong warning or a missed scam
 
-Open an [issue](https://github.com/Ibrahimkhalill/dhalguard/issues). For a wrong warning, use **"Wrong warning? Copy report"** on the warning and paste the text. Please do not post live scam links in public issues: write the domain with brackets, like `bkash-bonus[.]example`.
+In the extension: **"Report this site as a scam"** in the popup, or **"Wrong warning? Report it"** on a warning. We check every report by hand; a report never blocks a site by itself. You can also open an [issue](https://github.com/Ibrahimkhalill/dhalguard/issues). Please do not post live scam links in public issues: write the domain with brackets, like `bkash-bonus[.]example`.
 
 ---
 
@@ -151,7 +153,7 @@ Open an [issue](https://github.com/Ibrahimkhalill/dhalguard/issues). For a wrong
 
 <p align="center"><img src="docs/images/block-bn.png" width="720" alt="DhalGuard ভুয়া বিকাশ পেজ আটকাচ্ছে"></p>
 
-**যা আটকায়:** নকল বিকাশ, নগদ, রকেট, ব্যাংক ও অন্যান্য ব্র্যান্ডের লগইন পেজ; প্রায় ৭ লাখ ২২ হাজার পরিচিত বিপজ্জনক সাইট; "আপনি মানুষ কি না" নামে কমান্ড পেস্ট করানোর ফাঁদ (ClickFix); পাসওয়ার্ড বা কার্ড নম্বর চুরি; পপ-আপ বিজ্ঞাপন ট্যাব; ঝুঁকিপূর্ণ ডাউনলোড।
+**যা আটকায়:** নকল বিকাশ, নগদ, রকেট, ব্যাংক ও অন্যান্য ব্র্যান্ডের লগইন পেজ; প্রায় ৭ লাখ ২২ হাজার পরিচিত বিপজ্জনক সাইট; "আপনি মানুষ কি না" নামে কমান্ড পেস্ট করানোর ফাঁদ (ClickFix); পাসওয়ার্ড বা কার্ড নম্বর চুরি; পপ-আপ বিজ্ঞাপন ট্যাব ও বিজ্ঞাপন (YouTube ও Facebook-এর বিজ্ঞাপনসহ); ঝুঁকিপূর্ণ ডাউনলোড। SMS, WhatsApp বা Messenger-এর মেসেজ প্রতারণা কি না, তা-ও যাচাই করতে পারেন।
 
 **যেকোনো নেটওয়ার্কে কাজ করে:** বাসার WiFi, ব্রডব্যান্ড, যেকোনো সিম। আমরা কখনো আপনার HTTPS ডেটা খুলে দেখি না, কোনো রুট সার্টিফিকেট ইনস্টল করি না।
 

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Facebook-like feed test page</title></head>
+<body>
+<!-- Harmless local fixture, served by the e2e test under a facebook.com address (Playwright route).
+     It mimics the ways Facebook marks ads; no real Facebook code, people or ads. -->
+<span id="lbl-1" style="position:absolute;left:-9999px">Sponsored</span>
+<svg width="0" height="0" style="position:absolute"><defs><text id="svg-lbl">Sponsored</text></defs></svg>
+<div role="feed">
+  <div id="ad-link"><h4>Shop A</h4><div><a href="/ads/about/?id=1">·</a></div><p>Buy now</p></div>
+  <div id="ad-split"><h4>Shop B</h4><div><a role="link" href="#"><span>Spo</span><span style="display:none">x9</span><span>ns</span><span style="position:absolute;width:0;height:0;overflow:hidden">q</span><span>ored</span></a></div><p>Offer</p></div>
+  <div id="ad-aria"><h4>Shop C</h4><div><a aria-labelledby="lbl-1" href="#">.</a></div><p>Deal</p></div>
+  <div id="ad-svg"><h4>Shop D</h4><div><a href="#"><svg width="60" height="12"><use href="#svg-lbl"></use></svg></a></div><p>Sale</p></div>
+  <div id="friend"><h4>A friend</h4><div><span dir="auto"><span>2h</span></span></div><p><span dir="auto"><span>Our school event was sponsored by the local library, thanks to everyone who came!</span></span></p></div>
+  <div id="normal"><h4>A page you follow</h4><div><a href="#">1d</a></div><p>Ordinary post</p></div>
+</div>
+<script>
+  setTimeout(() => {
+    const d = document.createElement("div"); d.id = "ad-late";
+    d.innerHTML = '<h4>Shop E</h4><div><a href="/ads/about/?id=2">·</a></div><p>Later ad</p>';
+    document.querySelector('[role="feed"]').appendChild(d);
+  }, 1200);
+</script>
+</body></html>

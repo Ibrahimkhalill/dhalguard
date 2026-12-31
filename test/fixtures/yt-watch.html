@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>YouTube-like test page</title></head>
+<body>
+<!-- Harmless local fixture, served by the e2e test under a youtube.com address (Playwright route).
+     It mimics how YouTube hands ad data to its player; no real YouTube code or ads. -->
+<ytd-ad-slot-renderer id="slot">feed ad slot</ytd-ad-slot-renderer>
+<div id="video-title">Ordinary video title</div>
+<pre id="out"></pre>
+<tp-yt-paper-toast id="toast-ok"><yt-notification-action-renderer>Saved to Watch later</yt-notification-action-renderer></tp-yt-paper-toast>
+<script>
+  setTimeout(() => {
+    const t = document.createElement("tp-yt-paper-toast"); t.id = "toast-nag";
+    t.innerHTML = "<yt-notification-action-renderer>Experiencing interruptions? Find out why</yt-notification-action-renderer>";
+    document.body.appendChild(t);
+    // YouTube reuses the same toast element: a later ordinary message must show again
+    setTimeout(() => { t.id = "toast-reused"; t.firstChild.textContent = "Saved to Watch later"; }, 1500);
+  }, 800);
+</script>
+<script>
+  var ytInitialPlayerResponse = { videoDetails: { videoId: "abc" }, adPlacements: [{ ad: 1 }], playerAds: [{ ad: 2 }] };
+</script>
+<script>
+  (async () => {
+    const out = { initial: Object.keys(window.ytInitialPlayerResponse).sort() };
+    const r = await fetch("/youtubei/v1/player?key=test", { method: "POST", body: "{}" });
+    out.fetch = Object.keys(await r.json()).sort();
+    const x = new XMLHttpRequest();
+    x.open("POST", "/youtubei/v1/next?key=test");
+    await new Promise((res) => { x.onload = res; x.send("{}"); });
+    out.xhr = Object.keys(JSON.parse(x.responseText)).sort();
+    out.parse = Object.keys(JSON.parse('{"playerResponse":{"adSlots":[1],"videoDetails":{}}}').playerResponse).sort();
+    document.getElementById("out").textContent = JSON.stringify(out);
+  })();
+</script>
+</body></html>

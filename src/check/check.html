@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DhalGuard · Check a message</title>
+  <link rel="stylesheet" href="check.css">
+  <style>
+    :root{--cyan:#06b6d4;--text:#0f172a;--muted:#64748b;--line:#e2e8f0;--card:#fff;--bg:#f1f5f9}
+    @media (prefers-color-scheme: dark){:root{--text:#e2e8f0;--muted:#94a3b8;--line:#1e293b;--card:#0f172a;--bg:#020617;--chip:#111827}}
+    body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,"Segoe UI","Noto Sans Bengali","Nirmala UI",sans-serif}
+    main{max-width:640px;margin:32px auto;padding:0 16px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+    header{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+    header img{width:28px;height:28px}
+    h1{font-size:20px;margin:0}
+    p.small{color:var(--muted);font-size:13px}
+    .row{display:flex;gap:10px;align-items:center;margin-top:10px}
+    button{font:inherit;cursor:pointer}
+    .btn{background:var(--cyan);color:#04222a;border:0;border-radius:10px;padding:9px 18px;font-weight:600}
+    .link{background:none;border:0;color:var(--muted);text-decoration:underline}
+  </style>
+</head>
+<body>
+  <main>
+    <header><img src="/icons/icon-48.png" alt=""><h1 data-mc="h"></h1></header>
+    <div class="card">
+      <p class="small" data-mc="intro"></p>
+      <textarea id="mc-text" class="mc-text" rows="6" spellcheck="false" data-mc-placeholder="placeholder"></textarea>
+      <div class="row"><button type="button" class="btn" id="mc-run" data-mc="run"></button>
+        <button type="button" class="link" id="mc-clear" data-mc="clear"></button></div>
+      <div id="mc-result" class="mc-result" aria-live="polite"></div>
+    </div>
+  </main>
+  <script src="/src/shared/settings.js"></script>
+  <script src="/src/shared/i18n.js"></script>
+  <script src="/src/shared/psl-data.js"></script>
+  <script src="/src/shared/psl.js"></script>
+  <script src="/src/shared/intel.js"></script>
+  <script src="/src/shared/brands.js"></script>
+  <script src="/src/shared/detect.js"></script>
+  <script src="/src/shared/msgcheck.js"></script>
+  <script src="check-ui.js"></script>
+  <script src="check.js"></script>
+</body>
+</html>

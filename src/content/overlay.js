@@ -48,7 +48,11 @@
 
   function reportLink(r) {
     const a = el("button", "link", r.label);
-    a.addEventListener("click", async () => { try { await r.onClick(); a.textContent = r.done; } catch (_) { a.textContent = r.failed || r.done; } });
+    // isTrusted: a page script cannot click it for the user (the overlay sits in the page's DOM)
+    a.addEventListener("click", async (e) => {
+      if (!e.isTrusted) return;
+      try { await r.onClick(); a.textContent = r.done; } catch (_) { a.textContent = r.failed || r.done; }
+    });
     return a;
   }
 

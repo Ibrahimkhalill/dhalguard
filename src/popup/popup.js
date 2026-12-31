@@ -21,6 +21,11 @@
     document.documentElement.lang = lang;
     for (const e of document.querySelectorAll("[data-i18n]")) e.textContent = L(e.dataset.i18n);
     for (const e of document.querySelectorAll("[data-i18n-aria]")) e.setAttribute("aria-label", L(e.dataset.i18nAria));
+    const CUI = globalThis.HamyraCheckUI;
+    if (CUI) {
+      for (const e of document.querySelectorAll("[data-mc]")) e.textContent = CUI.t(lang, e.dataset.mc);
+      for (const e of document.querySelectorAll("[data-mc-placeholder]")) e.placeholder = CUI.t(lang, e.dataset.mcPlaceholder);
+    }
   }
   for (const [k, v] of Object.entries({ cyan: T.CYAN, "cyan-dark": T.CYAN_DARK, ink: T.INK, danger: T.DANGER, warn: T.WARN })) {
     document.documentElement.style.setProperty(`--${k}`, v);
@@ -30,6 +35,19 @@
   // automatically; the user writes what they want to share.
   const FEEDBACK_URL = "https://github.com/Ibrahimkhalill/dhalguard/issues/new/choose";
   $("feedback-open").addEventListener("click", () => { api.tabs.create({ url: FEEDBACK_URL }).catch(() => {}); });
+
+  // ---------------------------------------------------------------- message check (Check tab)
+  // The pasted text is checked here, in the popup; only the link hosts go to our own background
+  // for the bundled dangerous-site list. Nothing leaves the device.
+  {
+    const CUI = globalThis.HamyraCheckUI;
+    const lookup = (hosts) => api.runtime.sendMessage({ type: "check-hosts", hosts });
+    $("mc-run").addEventListener("click", async () => {
+      const r = await CUI.analyze($("mc-text").value, lookup);
+      CUI.render($("mc-result"), r, lang);
+    });
+    $("mc-clear").addEventListener("click", () => { $("mc-text").value = ""; $("mc-result").textContent = ""; $("mc-text").focus(); });
+  }
 
   // ---------------------------------------------------------------- views / tabs
   const VIEWS = ["home", "protect", "check", "settings"];
@@ -364,6 +382,31 @@
   // ---------------------------------------------------------------- home action card
   // At most one, only when the user has something to do: a dangerous extension first, then
   // sites caught since the user last looked.
+  // ---------------------------------------------------------------- report this site
+  // Shown only when the report endpoint is configured (HamyraConfig.reportUrl) and the tab is a web
+  // page. The user sees exactly what will be sent before anything leaves the device.
+  function setupReport() {
+    const card = $("report-card"), R = globalThis.HamyraReport, C = globalThis.HamyraConfig;
+    const url = R && tab && tab.url ? R.clean(tab.url) : null;
+    if (!C || !C.reportUrl() || !url) { card.hidden = true; return; }
+    card.hidden = false;
+    const result = $("report-result");
+    $("report-note").placeholder = L("popup.report.note");
+    $("report-open").addEventListener("click", () => {
+      $("report-url").textContent = url;
+      $("report-confirm").hidden = false; $("report-open").hidden = true; result.hidden = true;
+    });
+    $("report-cancel").addEventListener("click", () => { $("report-confirm").hidden = true; $("report-open").hidden = false; });
+    $("report-send").addEventListener("click", async () => {
+      const btn = $("report-send"); btn.disabled = true;
+      const r = await api.runtime.sendMessage({ type: "report-send", kind: "scam", url: tab.url, note: $("report-note").value }).catch(() => null);
+      btn.disabled = false;
+      result.hidden = false;
+      result.textContent = r && r.ok ? L("popup.report.done") : L(r && r.error === "rate" ? "popup.report.limit" : "popup.report.failed");
+      if (r && r.ok) { $("report-confirm").hidden = true; $("report-note").value = ""; }
+    });
+  }
+
   async function renderHomeAction() {
     const card = $("home-action"), txt = $("home-action-text"), btn = $("home-action-btn");
     const high = lastAudit ? lastAudit.filter((e) => e.risk === "high" && e.enabled).length : 0;
@@ -397,6 +440,7 @@
   if (!onboarded) show("welcome");
   else if (!navigated) show("home");
   if (await api.permissions.contains(MGMT)) runAudit().catch(() => {});
+  setupReport();
   await Promise.all([renderPage(), renderStats(), renderTrusted(), renderMyBlock(), renderPopupAllow(), renderSites()]);
   renderHomeAction();
 })();

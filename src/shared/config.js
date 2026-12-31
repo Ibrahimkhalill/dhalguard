@@ -22,8 +22,10 @@
   "use strict";
   const CONFIG_URL = null;   // e.g. "https://intel.<your-domain>/ext/config.json"  (set before enabling)
   const PUBLIC_KEY = null;   // base64 raw 32-byte Ed25519 public key               (set before enabling)
+  // "Report this site" endpoint (DhalGuard's report service). null = every report button stays hidden.
+  const REPORT_URL = "https://dhalguard-report.hamyra.xyz/v1/report";   // since 2026-12-31
   const STORE_KEY = "remoteConfig";
-  const RULES = ["R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R11", "R12", "R13", "R14", "R15", "R16", "http"];
+  const RULES = ["R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R11", "R12", "R13", "R14", "R15", "R16", "CT1", "ML1", "http"];
 
   const bundled = () => root.HamyraIntel || (typeof require === "function" ? require("./intel.js") : {});
   let current = null;   // last verified remote config (object) or null
@@ -113,7 +115,8 @@
     });
   }
 
-  const mod = { intel, brandsAdd, blocklistDelta, accept, merge, refresh, loadStored, watch, STORE_KEY, RULES,
+  const reportUrl = () => REPORT_URL;
+  const mod = { intel, brandsAdd, blocklistDelta, accept, merge, refresh, loadStored, watch, STORE_KEY, RULES, reportUrl,
                 configured: () => !!(CONFIG_URL && PUBLIC_KEY), _set: (c) => { current = c; } };
   if (typeof module !== "undefined" && module.exports) module.exports = mod;
   else root.HamyraConfig = mod;

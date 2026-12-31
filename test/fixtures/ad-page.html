@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Ad hiding test page</title></head>
+<body>
+<!-- Harmless local fixture for the ad-hiding e2e test. The class / id / attribute names match
+     real EasyList element-hiding rules; nothing here loads an ad. -->
+<h1>Ad hiding test page</h1>
+<p id="content" class="article-body">Ordinary article text that must stay visible.</p>
+<div class="sponsored-post" id="g-class">generic class ad</div>
+<div id="top_ad">generic id ad</div>
+<div data-ad-module="x" id="g-complex">generic attribute ad</div>
+<div class="ads" id="s-site">site-specific ad (unb.com.bd##.ads)</div>
+<script>
+  setTimeout(() => {
+    const d = document.createElement("div");
+    d.className = "sponsored-post"; d.id = "late"; d.textContent = "ad added later";
+    document.body.appendChild(d);
+  }, 1200);
+</script>
+</body></html>

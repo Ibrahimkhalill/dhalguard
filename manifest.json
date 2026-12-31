@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "__MSG_extName__",
   "short_name": "DhalGuard",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "description": "__MSG_extDescription__",
   "minimum_chrome_version": "121",
   "icons": {
@@ -16,7 +16,9 @@
     "activeTab",
     "alarms",
     "declarativeNetRequest",
-    "downloads"
+    "downloads",
+    "scripting",
+    "contextMenus"
   ],
   "optional_permissions": [
     "management",
@@ -62,10 +64,12 @@
         "src/shared/config.js",
         "src/shared/brands.js",
         "src/shared/detect.js",
+        "src/shared/ct-recent.js",
         "src/shared/features.js",
         "src/shared/i18n.js",
         "src/content/overlay.js",
-        "src/content/content.js"
+        "src/content/content.js",
+        "src/content/adhide.js"
       ],
       "run_at": "document_start",
       "all_frames": true

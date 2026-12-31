@@ -8,4 +8,9 @@ https://creativecommons.org/licenses/by-sa/3.0/ . This data is distributed under
 Changes: only whole-domain (||domain^) rules were extracted; cosmetic, path, exception and
 site-scoped rules were dropped, and brand, payment-gateway, government, user-content and
 first-party (YouTube, Facebook/Meta) domains were removed. Domains normalized and deduplicated.
-Built 2026-12-28 from EasyList 202612281437.
+Built 2026-12-29 from EasyList 202612290839.
+
+The ad-hiding data in adhide.json and adhide-generic.css is extracted from EasyList's
+element-hiding (##) rules under the same CC BY-SA 3.0 terms. Changes: only plain CSS rules kept;
+extended, scriptlet and HTML rules dropped; rules for bank, mobile-banking, telco, crypto,
+freelance-payment, government and payment-gateway sites removed. Built by tools/gen-adhide.mjs.

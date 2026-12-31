@@ -8,13 +8,15 @@
     clickfix: true,     // ClickFix guard (fake "I'm not a robot" paste-a-command pages)
     lookalike: true,    // look-alike login guard (bKash/Nagad/bank/Google/FB imitations)
     blocklist: true,    // known dangerous sites blocked before they load (declarativeNetRequest)
-    adblock: true,      // malvertising / pop-under ad-network block (adnet.txt, declarativeNetRequest)
+    adblock: true,      // ad networks blocked (adnet*.txt, declarativeNetRequest) + ad slots hidden (EasyList cosmetic)
+    ytads: true,        // YouTube ads removed from the player data (src/content/yt-ads.js)
+    fbads: true,        // Facebook feed posts marked "Sponsored" hidden (src/content/fb-ads.js)
     popups: true,       // pop-up / pop-under ad tabs opened by a click anywhere on the page
     downloads: true,    // risky-download check (disguised extensions, script types, stealer lures)
     lang: "auto",       // UI language: "auto" (browser language) | "en" | "bn"
   });
   const LANGS = ["auto", "en", "bn"];
-  const GUARDS = ["clickfix", "lookalike", "blocklist", "adblock", "popups", "downloads"];
+  const GUARDS = ["clickfix", "lookalike", "blocklist", "adblock", "ytads", "fbads", "popups", "downloads"];
 
   function normalize(raw) {
     const out = { ...DEFAULTS };

@@ -27,7 +27,7 @@ const OPENSSL = ["openssl", "C:/Program Files/Git/usr/bin/openssl.exe", "C:/Prog
   .find((p) => { try { execFileSync(p, ["version"], { stdio: "ignore" }); return true; } catch (_) { return false; } });
 execFileSync(OPENSSL, ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1", "-subj", "/CN=hamyra-ff",
   "-keyout", path.join(tmp, "key.pem"), "-out", path.join(tmp, "cert.pem")], { stdio: "ignore" });
-const listedAll = fs.readFileSync(path.join(root, "src/blocklist/domains.txt"), "utf8").split("\n").filter((d) => d && d.split(".").length <= 3);
+const listedAll = fs.readFileSync(path.join(root, "src/blocklist/domains.txt"), "utf8").split(/\r?\n/).filter((d) => d && d.split(".").length <= 3);
 const listed = listedAll.filter((_, i) => i % 9973 === 0).slice(0, 48);
 const cases = [...buildCorpus(), ...blocklistCases(listed, ["www.random-blog.dev"])];
 const byId = new Map(cases.map((c) => [c.id, c]));

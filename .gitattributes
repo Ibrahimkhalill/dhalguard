@@ -1,0 +1,4 @@
+# Shipped files keep LF on every platform (tests and list parsers expect it)
+* text=auto eol=lf
+*.png binary
+*.zip binary

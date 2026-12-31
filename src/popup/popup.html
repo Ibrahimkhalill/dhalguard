@@ -6,6 +6,7 @@
   <meta name="color-scheme" content="light dark">
   <title>DhalGuard</title>
   <link rel="stylesheet" href="popup.css">
+  <link rel="stylesheet" href="/src/check/check.css">
 </head>
 <body>
   <!-- Fixed-size shell: header, one scrolling view, bottom tabs. The document itself never
@@ -67,6 +68,20 @@
         <span class="chip" data-i18n="popup.page.popupsTag"></span> <span data-i18n="popup.page.popupsText"></span>
         <button type="button" class="link" id="popups-block-again" data-i18n="popup.page.popupsUndo"></button>
       </p>
+      <div class="card report" id="report-card" hidden>
+        <button type="button" class="link" id="report-open" data-i18n="popup.report.open"></button>
+        <div id="report-confirm" hidden>
+          <p class="note" data-i18n="popup.report.what"></p>
+          <p class="report-url" id="report-url"></p>
+          <label class="sr-only" for="report-note" data-i18n="popup.report.note"></label>
+          <textarea id="report-note" maxlength="280" rows="2"></textarea>
+          <div class="report-actions">
+            <button type="button" class="btn small primary" id="report-send" data-i18n="popup.report.send"></button>
+            <button type="button" class="btn small ghost" id="report-cancel" data-i18n="popup.report.cancel"></button>
+          </div>
+        </div>
+        <p class="note" id="report-result" role="status" hidden></p>
+      </div>
 
       <div class="card act">
         <div class="row-between">
@@ -116,6 +131,14 @@
           <span class="txt"><b data-i18n="popup.guard.adblock.name"></b><small data-i18n="popup.guard.adblock.desc"></small></span>
         </label>
         <label class="toggle">
+          <input type="checkbox" role="switch" id="guard-ytads">
+          <span class="txt"><b data-i18n="popup.guard.ytads.name"></b><small data-i18n="popup.guard.ytads.desc"></small></span>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" role="switch" id="guard-fbads">
+          <span class="txt"><b data-i18n="popup.guard.fbads.name"></b><small data-i18n="popup.guard.fbads.desc"></small></span>
+        </label>
+        <label class="toggle">
           <input type="checkbox" role="switch" id="guard-popups">
           <span class="txt"><b data-i18n="popup.guard.popups.name"></b><small data-i18n="popup.guard.popups.desc"></small></span>
         </label>
@@ -128,6 +151,15 @@
 
     <!-- ======================= check ======================= -->
     <section id="view-check" class="view" hidden>
+      <div class="card" aria-labelledby="mc-h">
+        <h2 id="mc-h" data-mc="h"></h2>
+        <p class="small" data-mc="intro"></p>
+        <textarea id="mc-text" class="mc-text" rows="4" spellcheck="false" data-mc-placeholder="placeholder"></textarea>
+        <p><button type="button" class="btn primary" id="mc-run" data-mc="run"></button>
+          <button type="button" class="link" id="mc-clear" data-mc="clear"></button></p>
+        <div id="mc-result" class="mc-result" aria-live="polite"></div>
+      </div>
+
       <div class="card" aria-labelledby="audit-h">
         <h2 id="audit-h" data-i18n="popup.audit.h"></h2>
         <div id="audit-intro">
@@ -237,6 +269,15 @@
   <script src="/src/shared/i18n.js"></script>
   <script src="/src/audit/assess.js"></script>
   <script src="/src/blocklist/dnr.js"></script>
+  <script src="/src/shared/psl-data.js"></script>
+  <script src="/src/shared/psl.js"></script>
+  <script src="/src/shared/intel.js"></script>
+  <script src="/src/shared/config.js"></script>
+  <script src="/src/shared/report.js"></script>
+  <script src="/src/shared/brands.js"></script>
+  <script src="/src/shared/detect.js"></script>
+  <script src="/src/shared/msgcheck.js"></script>
+  <script src="/src/check/check-ui.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

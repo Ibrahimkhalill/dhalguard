@@ -6,7 +6,7 @@
 /* global HamyraReputation, HamyraTheme, HamyraSettings, HamyraBlocklist, HamyraDownloads, importScripts */
 if (typeof HamyraReputation === "undefined" && typeof importScripts === "function") {
   // Chrome service worker; Firefox loads these via manifest background.scripts
-  importScripts("shared/theme.js", "shared/settings.js", "shared/intel.js", "shared/config.js", "reputation/webrisk.js", "blocklist/dnr.js", "shared/downloads.js", "shared/features.js", "shared/model.js");
+  importScripts("shared/theme.js", "shared/settings.js", "shared/intel.js", "shared/config.js", "shared/report.js", "reputation/webrisk.js", "blocklist/dnr.js", "blocklist/adhide.js", "shared/downloads.js", "shared/features.js", "shared/model.js");
 }
 const api = globalThis.browser || globalThis.chrome;
 const T = HamyraTheme;
@@ -128,6 +128,18 @@ async function refreshIcon() {
 api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (!msg || typeof msg !== "object") return false;
 
+  if (msg.type === "adhide" && sender.tab && typeof sender.tab.id === "number" && globalThis.HamyraAdhide) {
+    let host = "";
+    try { host = new URL(sender.url || "").hostname; } catch { /* ignore */ }
+    const list = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === "string").slice(0, globalThis.HamyraAdhide.MAX_TOKENS) : []);
+    S.load(api).then((s) => {
+      if (!s.adblock || !host) return { on: false };
+      return globalThis.HamyraAdhide.inject(api, { tabId: sender.tab.id, frameId: sender.frameId || 0, host,
+        site: msg.site === true, classes: list(msg.classes), ids: list(msg.ids) });
+    }).then(sendResponse, () => sendResponse({ on: true, n: 0 }));
+    return true;
+  }
+
   if (msg.type === "check-url" && typeof msg.url === "string") {
     HamyraReputation.checkUrl(msg.url)
       .then(sendResponse)
@@ -182,7 +194,17 @@ api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 
   // Search-result badges: which of these result hosts are in the bundled dangerous-site list?
   // Local lookup only; the reply is the subset that is listed. Top frame of our own content script.
-  if (msg.type === "check-hosts" && Array.isArray(msg.hosts) && sender.frameId === 0) {
+  const ownPage = sender.id === api.runtime.id && String(sender.url || "").startsWith(api.runtime.getURL(""));
+  // ---- user reports (src/shared/report.js): only after the user clicked Report. A page's warning
+  // banner may only report that page itself; extension pages (popup) name the address.
+  if (msg.type === "report-enabled") { sendResponse({ enabled: !!globalThis.HamyraConfig.reportUrl() }); return; }
+  if (msg.type === "report-send" && (ownPage || (sender.tab && sender.frameId === 0)) && globalThis.HamyraReport) {
+    const url = ownPage ? msg.url : sender.url;
+    globalThis.HamyraReport.send(globalThis.HamyraConfig.reportUrl(), { ...msg, url }, api.runtime.getManifest().version)
+      .then(sendResponse, () => sendResponse({ ok: false, error: "failed" }));
+    return true;
+  }
+  if (msg.type === "check-hosts" && Array.isArray(msg.hosts) && (sender.frameId === 0 || ownPage)) {
     const hosts = msg.hosts.filter((h) => typeof h === "string" && /^[a-z0-9.-]{3,253}$/i.test(h)).slice(0, 80);
     S.load(api).then((s) => (s.blocklist ? HamyraBlocklist.lookupHosts(api, hosts) : []))
       .then(sendResponse, () => sendResponse([]));
@@ -326,6 +348,13 @@ const syncAdnet = () => (dnrQueue = dnrQueue.then(async () => {
   const s = await S.load(api);
   await globalThis.HamyraBlocklist.syncAdnet(api, s.adblock);
 }).catch((e) => console.warn("DhalGuard: ad-network block sync failed", e)));
+// Ad hiding + YouTube ad module (registered content scripts), serialised the same way.
+let adhideQueue = Promise.resolve();
+const syncAdhide = () => (adhideQueue = adhideQueue.then(async () => {
+  if (!globalThis.HamyraAdhide) return;
+  const s = await S.load(api);
+  await globalThis.HamyraAdhide.sync(api, { adblock: s.adblock, ytads: s.ytads, fbads: s.fbads });
+}).catch((e) => console.warn("DhalGuard: ad hiding sync failed", e)));
 
 api.storage.onChanged.addListener((changes, area) => {
   if (area === "local" && changes[S.KEY]) {
@@ -333,6 +362,7 @@ api.storage.onChanged.addListener((changes, area) => {
     const o = changes[S.KEY].oldValue || {}, n = changes[S.KEY].newValue || {};
     if (o.blocklist !== n.blocklist) syncBlocklist();
     if (o.adblock !== n.adblock) syncAdnet();
+    if (o.adblock !== n.adblock || o.ytads !== n.ytads || o.fbads !== n.fbads) syncAdhide();
   }
   if (area === "local" && changes.customBlock) syncCustom();
 });
@@ -341,12 +371,32 @@ api.storage.onChanged.addListener((changes, area) => {
 // a newer signed config may carry dangerous sites found after this release: rebuild the rules then
 const refreshConfig = () => globalThis.HamyraConfig.refresh(api).then((r) => { if (r && r.ok) syncBlocklist(); }).catch(() => {});
 api.alarms?.onAlarm.addListener((a) => { if (a.name === "hs-config") refreshConfig(); });
-api.runtime.onStartup?.addListener(() => { refreshIcon().catch(() => {}); refreshConfig(); syncBlocklist(); syncCustom(); syncAdnet(); });
+api.runtime.onStartup?.addListener(() => { makeMenu(); refreshIcon().catch(() => {}); refreshConfig(); syncBlocklist(); syncCustom(); syncAdnet(); syncAdhide(); });
+// Right-click on selected text -> "Check with DhalGuard": the text is handed to our check page
+// through storage.session (memory only) and checked there, on the device.
+const MENU_ID = "dg-check-text";
+function makeMenu() {
+  if (!api.contextMenus) return;
+  api.contextMenus.removeAll(() => {
+    const title = api.i18n.getUILanguage().toLowerCase().startsWith("bn") ? "DhalGuard দিয়ে মেসেজ যাচাই করুন" : "Check with DhalGuard";
+    api.contextMenus.create({ id: MENU_ID, title, contexts: ["selection"] }, () => void api.runtime.lastError);
+  });
+}
+api.contextMenus?.onClicked.addListener((info) => {
+  if (info.menuItemId !== MENU_ID) return;
+  const text = String(info.selectionText || "").slice(0, 5000);
+  api.storage.session.set({ pendingCheck: text })
+    .then(() => api.tabs.create({ url: api.runtime.getURL("src/check/check.html") }))
+    .catch(() => {});
+});
+
 api.runtime.onInstalled.addListener(() => {
+  makeMenu();
   refreshIcon().catch(() => {});
   refreshConfig();
   syncBlocklist();
   syncCustom();
   syncAdnet();
+  syncAdhide();
   api.alarms?.create("hs-config", { periodInMinutes: 24 * 60 });
 });

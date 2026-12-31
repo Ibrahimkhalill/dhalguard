@@ -1,0 +1,21 @@
+/* DhalGuard — message check styles (popup, check page). Uses the host page's colour variables
+   when present, with fallbacks. */
+.mc-text{width:100%;box-sizing:border-box;min-height:88px;resize:vertical;padding:10px 12px;border:1px solid var(--line,#cbd5e1);
+  border-radius:10px;background:var(--card,#fff);color:var(--text,#0f172a);font:inherit;font-size:14px;line-height:1.5}
+.mc-text:focus{outline:2px solid var(--cyan,#06b6d4);outline-offset:1px;border-color:transparent}
+.mc-result:empty{display:none}
+.mc-result{margin-top:10px}
+.mc-verdict{border-radius:10px;padding:10px 12px;border:1px solid}
+.mc-verdict .mc-title{display:block;font-size:15px}
+.mc-verdict .mc-note{margin:4px 0 0;font-size:13px}
+.mc-scam{background:var(--danger-bg,#fee2e2);border-color:#fca5a5;color:#7f1d1d}
+.mc-suspicious{background:var(--warn-bg,#fef3c7);border-color:#fcd34d;color:var(--warn-text,#92400e)}
+.mc-none{background:var(--chip,#f1f5f9);border-color:var(--line,#e2e8f0);color:var(--text,#0f172a)}
+.mc-h{font-size:13px;margin:12px 0 4px;color:var(--muted,#64748b);text-transform:none}
+.mc-list{margin:0;padding-left:18px;font-size:13px;line-height:1.5}
+.mc-list li{margin:3px 0}
+.mc-privacy,.mc-empty{font-size:12px;color:var(--muted,#64748b);margin:10px 0 0}
+@media (prefers-color-scheme: dark){
+  .mc-scam{background:#3b0d0d;border-color:#7f1d1d;color:#fecaca}
+  .mc-suspicious{background:#3a2a05;border-color:#78350f;color:#fde68a}
+}

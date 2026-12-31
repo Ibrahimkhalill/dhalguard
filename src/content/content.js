@@ -18,9 +18,21 @@
   // Beta: "Wrong warning? Copy a report". Copies a short text the tester pastes to the team: the
   // site name only (never the full address or anything on the page), which rule fired, version, time.
   let lastDetail = null;
+  // When the report endpoint is configured (HamyraConfig.reportUrl), the same link sends a
+  // "wrong warning" report instead: this page's address (no query string), the rule, the version.
+  const canSend = () => !!(globalThis.HamyraConfig && globalThis.HamyraConfig.reportUrl());
   function reportLink() {
-    return { get label() { return L("report.link"); }, get done() { return L("report.copied"); }, get failed() { return L("report.failed"); },
-      onClick: () => navigator.clipboard.writeText(problemReport()) };
+    return {
+      get label() { return L(canSend() ? "report.send" : "report.link"); },
+      get done() { return L(canSend() ? "report.sent" : "report.copied"); },
+      get failed() { return L(canSend() ? "report.sendFailed" : "report.failed"); },
+      onClick: async () => {
+        if (!canSend()) return navigator.clipboard.writeText(problemReport());
+        const d = lastDetail || {};
+        const r = await api.runtime.sendMessage({ type: "report-send", kind: "wrong_warning", rule: d.rule, reason: d.reason, brand: d.brand });
+        if (!r || !r.ok) throw new Error((r && r.error) || "failed");
+      },
+    };
   }
   function problemReport() {
     const d = lastDetail || {};
@@ -476,6 +488,9 @@
     } else if (v.reason === "mfs-identity-wrong-origin") {
       const p = brandParams(v);
       UI.show({ level: "warn", title: L("mfsid.title", p), body: L("mfsid.body", p), primary: okPrimary(trust) });
+    } else if (v.reason === "new-lookalike-cert") {
+      const p = { ...brandParams(v), age: v.token === 0 ? L("newlook.age.today") : L("newlook.age.days", { n: v.token }) };
+      UI.show({ level: "warn", title: L("newlook.title", p), body: L("newlook.body", p), why: L("newlook.why", p), primary: okPrimary(trust) });
     } else if (v.reason === "lookalike-free-host") {
       UI.show({ level: "warn", title: L("lookfree.title", brandParams(v)), body: L("lookfree.body", brandParams(v)), primary: okPrimary(trust) });
     } else if (v.reason === "official-claim-free-host") {
@@ -499,7 +514,12 @@
       page.exfilHits = exfilHits(intel.exfilEndpoints || []);
       Object.assign(page, siteProfile());
     }
-    const v = D.assessPage(page, brands(), intel);
+    let v = D.assessPage(page, brands(), intel);
+    // name first seen in CT logs in the last 30 days and shaped like a brand: warn, even without a form
+    if (v.level === "none" && !["official", "linked-from-official"].includes(v.reason) &&
+        !((intel && intel.disabledRules) || []).includes("CT1")) {
+      v = D.ctRecentVerdict(host, globalThis.HamyraCtRecent, brands(), Date.now()) || v;
+    }
     if (v.level === "none" && f.hasCredentialField) mlCheck(v, intel);
     if (RANK[v.level] <= RANK[credLevel]) return;   // a warning can still upgrade to a block
     credLevel = v.level;

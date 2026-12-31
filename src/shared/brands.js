@@ -148,11 +148,18 @@
     { id: "microsoft", name: "Microsoft", sector: "email", keywords: ["microsoft", "office365"], // not "outlook": outlookindia.com etc.
       claims: ["microsoft", "office365", "office 365", "outlook", "microsoft 365"],
       domains: ["microsoft.com", "live.com", "microsoftonline.com", "office.com", "outlook.com",
-                "office365.com", "microsoft365.com", "azure.com", "windows.com", "xbox.com"],
+                "office365.com", "microsoft365.com", "azure.com", "windows.com", "xbox.com",
+                /* US government cloud sign-in */ "microsoftonline.us", "office365.us"],
       // tenant / customer hosting on Microsoft infrastructure (anyone can publish there)
       related: ["sharepoint.com", "onmicrosoft.com", "azurewebsites.net", "windows.net", "azureedge.net", "azurestaticapps.net"] },
-    { id: "apple", name: "Apple", sector: "global", keywords: ["icloud", "appleid"], ignore: ["cloud", "applied"], claims: ["apple id", "appleid", "icloud"],
+    // pCloud, qcloud (Tencent), ucloud... are one letter from "icloud" but other companies with logins.
+    // Not "lcloud": l-for-i is the classic Apple phishing spelling (lcloud-maps-login.com).
+    { id: "apple", name: "Apple", sector: "global", keywords: ["icloud", "appleid"],
+      ignore: ["cloud", "applied", ..."abcdefghjkmnopqrstuvwxyz".split("").map((c) => c + "cloud")], claims: ["apple id", "appleid", "icloud"],
       domains: ["apple.com", "icloud.com"] },
+    // listed so their own "…icloud" domains (hicloud.com, huaweicloud.com, forticloud.com) are not Apple look-alikes
+    { id: "huawei", name: "Huawei", sector: "global", keywords: ["huawei"], domains: ["huawei.com", "hicloud.com", "huaweicloud.com"] }, // not myhuaweicloud.com: OBS buckets, anyone can host
+    { id: "fortinet", name: "Fortinet", sector: "global", keywords: ["fortinet"], domains: ["fortinet.com", "forticloud.com"] },
     { id: "telegram", name: "Telegram", sector: "social", keywords: ["telegram"], ignore: ["telegraf"], domains: ["telegram.org", "t.me", "telegram.me"] }, // W C
     { id: "tiktok", name: "TikTok", sector: "social", keywords: ["tiktok"], domains: ["tiktok.com", "tiktokv.com"] }, // W
     { id: "linkedin", name: "LinkedIn", sector: "social", keywords: ["linkedin"], domains: ["linkedin.com", "lnkd.in"] }, // W
@@ -178,7 +185,7 @@
     { id: "usps", name: "USPS", sector: "global", keywords: ["usps"], claims: ["usps", "united states postal service"], domains: ["usps.com"] }, // C
     { id: "dhl", name: "DHL", sector: "global", keywords: ["dhlexpress", "dhlparcel"], tokens: ["dhl"], claims: ["dhl"],
       domains: ["dhl.com", "dhl.de"], legit: [/^dhl\.(com?\.)?[a-z]{2,3}$/] }, // C
-    { id: "fedex", name: "FedEx", sector: "global", keywords: ["fedex"], ignore: ["fedez"], domains: ["fedex.com"] }, // C
+    { id: "fedex", name: "FedEx", sector: "global", keywords: ["fedex"], ignore: ["fedez", "medex" /* medex.com.bd, BD medicine index */], domains: ["fedex.com"] }, // C
     { id: "royalmail", name: "Royal Mail", sector: "global", keywords: ["royalmail"], claims: ["royal mail", "royalmail"], domains: ["royalmail.com", "royalmail.co.uk"] }, // C
     { id: "evri", name: "Evri", sector: "global", keywords: [], tokens: ["evri"], claims: ["evri"], domains: ["evri.com"] }, // C
     { id: "robinhood", name: "Robinhood", sector: "crypto", keywords: ["robinhood"], claims: ["robinhood"], domains: ["robinhood.com"],

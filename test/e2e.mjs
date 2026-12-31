@@ -9,6 +9,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
 import { findChromium } from "./chromium.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -33,7 +34,9 @@ const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), "hs-e2e-"));
 const ctx = await chromium.launchPersistentContext(userDataDir, {
   executablePath: findChromium(),
   headless: false,
-  args: [`--disable-extensions-except=${extDir}`, `--load-extension=${extDir}`, "--headless=new"],
+  // HS_HEADED=1 shows the browser window (to watch the run); default is the hidden new headless mode
+  args: [`--disable-extensions-except=${extDir}`, `--load-extension=${extDir}`, ...(process.env.HS_HEADED ? [] : ["--headless=new"])],
+  slowMo: process.env.HS_HEADED ? 150 : 0,
 });
 
 const results = [];
@@ -409,6 +412,158 @@ await check("Per-tab count: block counted, then reset when the tab opens a new p
   assert(counts.length === 0, `after navigating to a clean page: ${JSON.stringify(counts)}`);
 });
 
+// ---- new look-alike name from CT logs (src/shared/ct-recent.js) + report card off by default -----
+// The listed address is answered by a Playwright route: no real site is contacted.
+{
+  const CT = createRequire(import.meta.url)("../src/shared/ct-recent.js");
+  const [ctHost, [ctBrand, ctSeen]] = Object.entries(CT.hosts).sort((x, y) => (x[1][1] < y[1][1] ? 1 : -1))[0] || ["", ["", ""]];
+  const fresh = ctHost && (Date.now() - Date.parse(ctSeen + "T00:00:00Z")) / 86400000 <= 30;
+  await check("CT list: a newly seen look-alike name -> warn banner, no form needed", async () => {
+    if (!fresh) { results.push(["PASS", "  (CT check skipped: bundled list older than 30 days, rebuild it)", ""]); return; }
+    const route = `http://${ctHost}/`;
+    const handler = (r) => r.fulfill({ status: 200, contentType: "text/html; charset=utf-8",
+      body: "<!doctype html><title>Welcome</title><h1>Download the app</h1><p>Get started in minutes.</p>" });
+    await ctx.route(route, handler);
+    try {
+      await page.goto(route);
+      await page.waitForFunction(() => document.querySelector("hamyra-shield-alert"), null, { timeout: 6000 });
+      const lvl = await alertLevel(page);
+      assert(lvl === "warn", `level ${lvl} on ${ctHost} (${ctBrand})`);
+    } finally { await ctx.unroute(route, handler); }
+  });
+  await check("Report send: background posts only the cleaned report to REPORT_URL (routed, not the real Worker)", async () => {
+    const url = await sw.evaluate(() => HamyraConfig.reportUrl());
+    assert(/^https:\/\/dhalguard-report\.hamyra\.xyz\//.test(url || ""), `REPORT_URL ${url}`);
+    let seen = null;
+    const handler = (r) => { seen = { body: r.request().postData(), method: r.request().method() };
+      return r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: '{"ok":true}' }); };
+    await ctx.route(url, handler);
+    try {
+      const res = await sw.evaluate((u) => HamyraReport.send(u, { kind: "scam", url: "https://bkash-kyc.top/v?email=a@b.c#x", note: "e2e" }, "0.0.0-e2e"), url);
+      assert(seen, "request was not routed (would have reached the real Worker)");
+      assert(res.ok, JSON.stringify(res));
+      const body = JSON.parse(seen.body);
+      assert(seen.method === "POST" && body.url === "https://bkash-kyc.top/v" && !("cookie" in body), seen.body);
+    } finally { await ctx.unroute(url, handler); }
+  });
+  await check("Report card stays hidden when the tab is not a web page", async () => {
+    const p = await ctx.newPage();
+    await p.goto(popupUrl);
+    await p.waitForTimeout(800);
+    const shown = await p.evaluate(() => { const c = document.getElementById("report-card"); return !!c && !c.hidden && getComputedStyle(c).display !== "none"; });
+    await p.close();
+    assert(!shown, "report card is visible");
+  });
+}
+
+// ---- ad hiding (EasyList element-hiding rules) + YouTube ad module ------------------------------
+// Pages are local fixtures; the youtube.com / unb.com.bd / bkash.com addresses are answered by
+// Playwright routes, so no real site is contacted.
+{
+  const AD_HTML = fs.readFileSync(path.join(fixtures, "ad-page.html"), "utf8");
+  const YT_HTML = fs.readFileSync(path.join(fixtures, "yt-watch.html"), "utf8");
+  const FB_HTML = fs.readFileSync(path.join(fixtures, "fb-feed.html"), "utf8");
+  const FB_ROUTE = /^http:\/\/www\.facebook\.com\/fbtest/;
+  const fbRoute = (r) => r.fulfill({ status: 200, contentType: "text/html; charset=utf-8", body: FB_HTML });
+  await ctx.route(FB_ROUTE, fbRoute);
+  const AD_JSON = JSON.stringify({ videoDetails: { videoId: "abc" }, adPlacements: [1], playerAds: [2], adSlots: [3] });
+  const AD_ROUTE = /^http:\/\/(unb\.com\.bd|www\.bkash\.com)\/adtest/;
+  const YT_ROUTE = /^http:\/\/www\.youtube\.com\//;
+  const adRoute = (r) => r.fulfill({ status: 200, contentType: "text/html; charset=utf-8", body: AD_HTML });
+  const ytRoute = (r) => r.request().url().includes("/youtubei/v1/")
+    ? r.fulfill({ status: 200, contentType: "application/json", body: AD_JSON })
+    : r.fulfill({ status: 200, contentType: "text/html; charset=utf-8", body: YT_HTML });
+  await ctx.route(AD_ROUTE, adRoute);
+  await ctx.route(YT_ROUTE, ytRoute);
+  const hidden = (p, sel) => p.evaluate((s) => { const e = document.querySelector(s); return !!e && getComputedStyle(e).display === "none"; }, sel);
+  const waitHidden = async (p, sel, want = true, ms = 6000) => {
+    const t0 = Date.now(); let h;
+    while (Date.now() - t0 < ms) { h = await hidden(p, sel); if (h === want) return true; await p.waitForTimeout(150); }
+    return h === want;
+  };
+  const setSetting = (patch) => sw.evaluate(async (pt) => { const r = await chrome.storage.local.get("settings"); await chrome.storage.local.set({ settings: { ...r.settings, ...pt } }); }, patch);
+  const registered = () => sw.evaluate(async () => (await chrome.scripting.getRegisteredContentScripts()).map((c) => c.id).sort().join(","));
+  const waitRegistered = async (want) => { let r; for (let i = 0; i < 80; i++) { r = await registered(); if (r === want) return; await page.waitForTimeout(100); } throw new Error(`registered=${r} want ${want}`); };
+  const ytOut = async () => { await page.waitForFunction(() => document.getElementById("out")?.textContent, null, { timeout: 8000 }); return JSON.parse(await page.textContent("#out")); };
+
+  await check("Ad hiding: generic class / id / attribute ads and an ad added later are hidden; article text stays", async () => {
+    await waitRegistered("dg-adhide,dg-fb,dg-yt");
+    await page.goto(`http://127.0.0.1:${port}/ad-page.html`);
+    for (const sel of ["#g-class", "#top_ad", "#g-complex"]) assert(await waitHidden(page, sel), `${sel} not hidden`);
+    assert(await waitHidden(page, "#late"), "ad added later not hidden");
+    assert(!(await hidden(page, "#content")), "article text hidden");
+    assert(!(await hidden(page, "#s-site")), "a site-only rule was applied on another site");
+  });
+
+  await check("Ad hiding: a site's own EasyList rules apply on that site (unb.com.bd##.ads)", async () => {
+    await page.goto("http://unb.com.bd/adtest");
+    assert(await waitHidden(page, "#s-site"), "site rule not applied");
+  });
+
+  await check("Ad hiding: nothing is hidden on a bank / MFS site (bkash.com)", async () => {
+    await page.goto("http://www.bkash.com/adtest");
+    await page.waitForTimeout(2500);
+    for (const sel of ["#g-class", "#top_ad", "#g-complex", "#late", "#s-site"]) assert(!(await hidden(page, sel)), `${sel} hidden on bkash.com`);
+  });
+
+  await check("YouTube: ad data removed from first load, fetch, XHR and JSON.parse; ad slot hidden; video data kept", async () => {
+    await page.goto("http://www.youtube.com/watch?v=abc");
+    const out = await ytOut();
+    for (const k of ["initial", "fetch", "xhr", "parse"]) assert(JSON.stringify(out[k]) === '["videoDetails"]', `${k}: ${JSON.stringify(out[k])}`);
+    assert(await waitHidden(page, "#slot"), "feed ad slot visible");
+    assert(!(await hidden(page, "#video-title")), "video title hidden");
+    assert(await waitHidden(page, "#toast-nag"), "'Experiencing interruptions?' toast visible");
+    assert(!(await hidden(page, "#toast-ok")), "an ordinary toast was hidden");
+    await page.waitForSelector("#toast-reused", { state: "attached", timeout: 5000 });
+    assert(await waitHidden(page, "#toast-reused", false), "the reused toast stayed hidden for an ordinary message");
+  });
+
+  await check("YouTube ad blocker OFF -> the player data is left alone; ON again removes ads", async () => {
+    await setSetting({ ytads: false });
+    await waitRegistered("dg-adhide,dg-fb");
+    await page.goto("http://www.youtube.com/watch?v=abc");
+    const off = await ytOut();
+    assert(off.initial.includes("adPlacements") && off.fetch.includes("adPlacements"), JSON.stringify(off));
+    await setSetting({ ytads: true });
+    await waitRegistered("dg-adhide,dg-fb,dg-yt");
+    await page.goto("http://www.youtube.com/watch?v=abc");
+    const on = await ytOut();
+    assert(JSON.stringify(on.fetch) === '["videoDetails"]', JSON.stringify(on));
+  });
+
+  await check("Ad blocker OFF -> page ads are shown again; ON restores hiding", async () => {
+    await setSetting({ adblock: false });
+    await waitRegistered("dg-fb,dg-yt");
+    await page.goto(`http://127.0.0.1:${port}/ad-page.html`);
+    await page.waitForTimeout(2500);
+    for (const sel of ["#g-class", "#top_ad", "#g-complex"]) assert(!(await hidden(page, sel)), `${sel} still hidden with the ad blocker off`);
+    await setSetting({ adblock: true });
+    await waitRegistered("dg-adhide,dg-fb,dg-yt");
+  });
+
+  await check("Facebook: posts marked Sponsored (about-ads link, split label with decoys, aria-labelledby, SVG, added later) hidden; friend and normal posts stay", async () => {
+    await page.goto("http://www.facebook.com/fbtest");
+    for (const sel of ["#ad-link", "#ad-split", "#ad-aria", "#ad-svg"]) assert(await waitHidden(page, sel), `${sel} not hidden`);
+    assert(await waitHidden(page, "#ad-late"), "ad added later not hidden");
+    assert(!(await hidden(page, "#friend")), "a friend's post that mentions 'sponsored' was hidden");
+    assert(!(await hidden(page, "#normal")), "an ordinary post was hidden");
+  });
+
+  await check("Facebook sponsored posts OFF -> ads are shown again", async () => {
+    await setSetting({ fbads: false });
+    await waitRegistered("dg-adhide,dg-yt");
+    await page.goto("http://www.facebook.com/fbtest");
+    await page.waitForTimeout(2000);
+    assert(!(await hidden(page, "#ad-link")), "still hidden with the switch off");
+    await setSetting({ fbads: true });
+    await waitRegistered("dg-adhide,dg-fb,dg-yt");
+  });
+
+  await ctx.unroute(FB_ROUTE, fbRoute);
+  await ctx.unroute(AD_ROUTE, adRoute);
+  await ctx.unroute(YT_ROUTE, ytRoute);
+}
+
 await check("Totals (storage.local) count every kind of block", async () => {
   const { stats } = await sw.evaluate(() => chrome.storage.local.get({ stats: {} }));
   assert(stats["clickfix:block"] >= 1 && stats["lookalike:block"] >= 1, `stats=${JSON.stringify(stats)}`);
@@ -508,6 +663,8 @@ await check("All guards OFF -> status 'Protection off' + grey logo + DNR rules r
   await popup.click("label:has(#guard-lookalike)");
   await popup.click("label:has(#guard-blocklist)");
   await popup.click("label:has(#guard-adblock)");
+  await popup.click("label:has(#guard-ytads)");
+  await popup.click("label:has(#guard-fbads)");
   await popup.click("label:has(#guard-popups)");
   await popup.click("label:has(#guard-downloads)");
   await popup.waitForSelector("#status.off");
@@ -520,6 +677,8 @@ await check("All guards OFF -> status 'Protection off' + grey logo + DNR rules r
   await popup.click("label:has(#guard-lookalike)");
   await popup.click("label:has(#guard-blocklist)");
   await popup.click("label:has(#guard-adblock)");
+  await popup.click("label:has(#guard-ytads)");
+  await popup.click("label:has(#guard-fbads)");
   await popup.click("label:has(#guard-popups)");
   await popup.click("label:has(#guard-downloads)");
   await popup.waitForSelector("#status.on:has-text('Protection on')");

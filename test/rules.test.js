@@ -769,3 +769,23 @@ test("R20 fake helpline: an MFS 'customer care' mobile number off the brand's si
     ["mystore.com.bd", "My Store", "customer care 01712345678 pay by bKash"],
   ]) assert.equal(at(host, self, text).level, "none", host);
 });
+
+// Other companies' real domains that only LOOK like a brand (found by running the look-alike rule over
+// ~39k popular domains). R11 blocks a look-alike host with a password field, so these would be
+// blocked logins. Real spellings attackers use must still match.
+test("look-alike: other companies' clouds are not Apple, medex is not FedEx; lcloud still is", () => {
+  const D = require("../src/shared/detect.js"), B = require("../src/shared/brands.js");
+  const flagged = (h) => { const r = D.brandLookalike(h, B.BRANDS); return r && r.reason !== "official" && r.reason !== "token" ? r.brand.id : null; };
+  for (const h of ["pcloud.com", "qcloud.com", "ucloud.cn", "hicloud.com", "id.huaweicloud.com", "forticloud.com", "medex.com.bd",
+                   "login.microsoftonline.us", "portal.office365.us"]) assert.equal(flagged(h), null, h);
+  for (const [h, b] of [["lcloud-maps-login.com", "apple"], ["icloud-verify.top", "apple"], ["fedex-track.xyz", "fedex"],
+                        ["x1.obs.na-mexico-1.myhuaweicloud.com", "apple"], ["microsoftonline-us.top", "microsoft"]]) assert.equal(flagged(h), b, h);
+});
+
+test("config.merge: every remote kill switch the content script reads (ML1, CT1, R8, R15, R16) is accepted", () => {
+  const ids = ["ML1", "CT1", "R8", "R15", "R16"];
+  assert.deepEqual(CFG.merge(INTEL, { version: "v3", disabledRules: ids }).disabledRules, ids);
+  const used = new Set([...require("fs").readFileSync(require("path").join(__dirname, "../src/content/content.js"), "utf8")
+    .matchAll(/disabledRules\) \|\| \[\]\)\.includes\("([A-Z0-9]+)"\)/g)].map((x) => x[1]));
+  for (const id of used) assert.ok(CFG.RULES.includes(id), `content.js reads kill switch ${id} but config drops it`);
+});
