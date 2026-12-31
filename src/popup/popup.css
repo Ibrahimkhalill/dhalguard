@@ -67,6 +67,8 @@ main { flex: 1; min-height: 0; overflow-y: auto; scrollbar-gutter: stable; scrol
 .chip.warn { background: var(--warn-bg); color: var(--warn-text); }
 .chip.ok { background: var(--ok-bg); color: var(--ok); }
 button.link { background: none; border: 0; padding: 0; color: var(--accent-text); text-decoration: underline; font-size: 12px; }
+button.link.fb-more { display: block; margin: 10px auto 0; cursor: pointer; }
+#feedback-noweb { margin: 8px 0 0; }
 
 /* ---- buttons */
 .btn { display: inline-flex; align-items: center; justify-content: center; border-radius: 9px; border: 1px solid var(--line);

@@ -128,7 +128,7 @@
     lang = I18N.pick(s.lang, navigator.language);
     $("lang").value = s.lang; $("welcome-lang").value = s.lang;
     applyI18n();
-    for (const g of S.GUARDS) $(`guard-${g}`).checked = s[g];
+    for (const g of Object.keys(S.GROUPS)) $(`guard-${g}`).checked = S.groupOn(s, g);
     const on = S.anyGuardOn(s), all = S.GUARDS.every((g) => s[g]);
     const pill = $("status");
     pill.textContent = L(on ? (all ? "popup.status.on" : "popup.status.partial") : "popup.status.off");
@@ -138,8 +138,8 @@
   // Saves are read-modify-write: run them one after another, or two quick switch flips can lose one.
   let saveQueue = Promise.resolve();
   const saveSetting = (patch) => (saveQueue = saveQueue.then(() => S.save(api, patch)).catch(() => {}));
-  for (const g of S.GUARDS) {
-    $(`guard-${g}`).addEventListener("change", async (e) => { await saveSetting({ [g]: e.target.checked }); await renderGuards(); });
+  for (const g of Object.keys(S.GROUPS)) {
+    $(`guard-${g}`).addEventListener("change", async (e) => { await saveSetting(S.groupPatch(g, e.target.checked)); await renderGuards(); });
   }
   async function setLang(v) {
     await saveSetting({ lang: v });
@@ -446,6 +446,19 @@
   else if (!navigated) show("home");
   if (await api.permissions.contains(MGMT)) runAudit().catch(() => {});
   setupReport();
+  // Settings > Report a problem: the main action is our own report (no account needed); GitHub stays
+  // as "other feedback". The report form lives on Home, filled with this tab's address.
+  (() => {
+    const btn = $("feedback-report"), card = $("report-card");
+    if (card.hidden) { btn.disabled = true; $("feedback-noweb").hidden = false; return; }
+    btn.addEventListener("click", () => {
+      navigated = true;
+      show("home");
+      if ($("report-confirm").hidden) $("report-open").click();
+      card.scrollIntoView({ block: "center" });
+      $("report-note").focus();
+    });
+  })();
   await Promise.all([renderPage(), renderStats(), renderTrusted(), renderMyBlock(), renderPopupAllow(), renderSites()]);
   renderHomeAction();
 })();

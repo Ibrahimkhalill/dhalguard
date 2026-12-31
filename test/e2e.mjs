@@ -451,8 +451,10 @@ await check("Per-tab count: block counted, then reset when the tab opens a new p
     await p.goto(popupUrl);
     await p.waitForTimeout(800);
     const shown = await p.evaluate(() => { const c = document.getElementById("report-card"); return !!c && !c.hidden && getComputedStyle(c).display !== "none"; });
+    const fb = await p.evaluate(() => ({ dis: document.getElementById("feedback-report").disabled, note: !document.getElementById("feedback-noweb").hidden }));
     await p.close();
     assert(!shown, "report card is visible");
+    assert(fb.dis && fb.note, `Settings report button on a non-web tab: ${JSON.stringify(fb)}`);
   });
 }
 
@@ -516,6 +518,14 @@ await check("Per-tab count: block counted, then reset when the tab opens a new p
     assert(!(await hidden(page, "#toast-ok")), "an ordinary toast was hidden");
     await page.waitForSelector("#toast-reused", { state: "attached", timeout: 5000 });
     assert(await waitHidden(page, "#toast-reused", false), "the reused toast stayed hidden for an ordinary message");
+    const req = await page.evaluate(() => [
+      JSON.stringify({ context: { client: { clientScreen: "WATCH" } }, playbackContext: { contentPlaybackContext: {} } }),
+      JSON.stringify({ context: { client: { clientScreen: "WATCH" } } }),
+      (() => { const n = document.createElement("yt-notification-action-renderer"); n.id = "toast-new"; n.textContent = "Experiencing interruptions?"; document.body.append(n); return ""; })(),
+    ]);
+    assert(req[0].includes('"clientScreen":"ADUNIT"'), `player request not rewritten: ${req[0]}`);
+    assert(req[1].includes('"clientScreen":"WATCH"'), `non-player JSON changed: ${req[1]}`);
+    assert(await waitHidden(page, "#toast-new"), "toast in the newer element is visible");
   });
 
   await check("YouTube ad blocker OFF -> the player data is left alone; ON again removes ads", async () => {
@@ -596,7 +606,7 @@ await check("Popup renders: status on, both guards on, totals shown", async () =
   await popup.goto(popupUrl);
   await popup.waitForSelector("#status.on");
   assert((await popupText(popup, "status")) === "Protection on", await popupText(popup, "status"));
-  assert(await popup.isChecked("#guard-clickfix") && await popup.isChecked("#guard-lookalike") && await popup.isChecked("#guard-blocklist") && await popup.isChecked("#guard-popups"), "guards not on");
+  assert(await popup.isChecked("#guard-scam") && await popup.isChecked("#guard-blocklist") && await popup.isChecked("#guard-adblock") && await popup.isChecked("#guard-downloads") && (await popup.$$(".toggle input[id^=guard-]")).length === 4, "guards not on");
   assert(Number(await popupText(popup, "stat-block")) >= 2, `blocks=${await popupText(popup, "stat-block")}`);
   // shipped build: "management" is optional and not granted, so the audit waits for a click
   await tabTo(popup, "check");
@@ -646,12 +656,12 @@ await check("Popup over a clean page (nothing found): 'nothing found', no script
   await p.close();
 });
 
-await check("ClickFix guard OFF in popup -> demo page shows nothing (applies without reload)", async () => {
+await check("Scam page warning OFF in popup -> demo page shows nothing (applies without reload)", async () => {
   await page.goto(`http://127.0.0.1:${port}/clickfix-demo.html`);
   await page.waitForTimeout(1200);
   assert((await alertLevel(page)) === "warn", "precondition: warn while guard is on");
   await tabTo(popup, "protect");
-  await popup.click("label:has(#guard-clickfix)");
+  await popup.click("label:has(#guard-scam)");
   await popup.waitForSelector("#status:has-text('Partly on')");
   await page.goto(`http://127.0.0.1:${port}/clickfix-demo.html`);
   await page.waitForTimeout(1500);
@@ -660,32 +670,26 @@ await check("ClickFix guard OFF in popup -> demo page shows nothing (applies wit
 
 await check("All guards OFF -> status 'Protection off' + grey logo + DNR rules removed; ON again restores", async () => {
   await tabTo(popup, "protect");
-  await popup.click("label:has(#guard-lookalike)");
   await popup.click("label:has(#guard-blocklist)");
   await popup.click("label:has(#guard-adblock)");
-  await popup.click("label:has(#guard-ytads)");
-  await popup.click("label:has(#guard-fbads)");
-  await popup.click("label:has(#guard-popups)");
   await popup.click("label:has(#guard-downloads)");
   await popup.waitForSelector("#status.off");
+  const off = (await sw.evaluate(() => chrome.storage.local.get("settings"))).settings;
+  assert(!off.adblock && !off.ytads && !off.fbads && !off.popups && !off.clickfix && !off.lookalike, JSON.stringify(off));
   assert((await popup.getAttribute("#logo", "src")).includes("icon-off"), "logo not grey");
   const ourRules = () => sw.evaluate(async () => (await chrome.declarativeNetRequest.getDynamicRules()).filter((r) => r.id < 900000).length);
   let n = -1;
   for (let i = 0; i < 40 && n !== 0; i++) { n = await ourRules(); if (n) await popup.waitForTimeout(250); }
   assert(n === 0, `blocklist rules still installed: ${n}`);
-  await popup.click("label:has(#guard-clickfix)");
-  await popup.click("label:has(#guard-lookalike)");
+  await popup.click("label:has(#guard-scam)");
   await popup.click("label:has(#guard-blocklist)");
   await popup.click("label:has(#guard-adblock)");
-  await popup.click("label:has(#guard-ytads)");
-  await popup.click("label:has(#guard-fbads)");
-  await popup.click("label:has(#guard-popups)");
   await popup.click("label:has(#guard-downloads)");
   await popup.waitForSelector("#status.on:has-text('Protection on')");
   for (let i = 0; i < 240 && n === 0; i++) { n = await ourRules(); if (!n) await popup.waitForTimeout(250); }
   assert(n > 0, "blocklist rules not reinstalled");
   const s = await sw.evaluate(() => chrome.storage.local.get("settings"));
-  assert(s.settings.clickfix && s.settings.lookalike && s.settings.blocklist, JSON.stringify(s));
+  assert(["clickfix", "lookalike", "blocklist", "adblock", "ytads", "fbads", "popups", "downloads"].every((k) => s.settings[k]), JSON.stringify(s));
 });
 
 await check("'Trust this site' on the overlay -> listed in popup -> Remove brings the warning back", async () => {

@@ -17,6 +17,15 @@
   });
   const LANGS = ["auto", "en", "bn"];
   const GUARDS = ["clickfix", "lookalike", "blocklist", "adblock", "ytads", "fbads", "popups", "downloads"];
+  // What the popup shows: one switch per job, like other security tools (owner decision 2026-12-31).
+  // Storage keeps the finer keys, so old installs and exported settings files keep working; a switch
+  // is on only when every key in its group is on, and flipping it sets them all.
+  const GROUPS = Object.freeze({
+    scam: ["clickfix", "lookalike"],                  // in-page scam warnings: fake logins, fake fixes, paste-a-command
+    blocklist: ["blocklist"],                         // known dangerous sites, blocked before they load
+    adblock: ["adblock", "ytads", "fbads", "popups"], // every ad: networks, ad boxes, YouTube, Facebook, pop-up tabs
+    downloads: ["downloads"],
+  });
 
   function normalize(raw) {
     const out = { ...DEFAULTS };
@@ -40,7 +49,10 @@
 
   const anyGuardOn = (s) => GUARDS.some((g) => s[g]);
 
-  const mod = { KEY, DEFAULTS, GUARDS, normalize, load, save, anyGuardOn };
+  const groupOn = (s, g) => GROUPS[g].every((k) => s[k]);
+  const groupPatch = (g, on) => Object.fromEntries(GROUPS[g].map((k) => [k, !!on]));
+
+  const mod = { KEY, DEFAULTS, GUARDS, GROUPS, normalize, load, save, anyGuardOn, groupOn, groupPatch };
   if (typeof module !== "undefined" && module.exports) module.exports = mod;
   else root.HamyraSettings = mod;
 })(typeof globalThis !== "undefined" ? globalThis : this);

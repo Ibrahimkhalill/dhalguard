@@ -36,7 +36,7 @@ Free and open source, for Chrome, Edge and Firefox, in English and বাংল�
 | **ClickFix**: "verify you are human" pages that put a command in your clipboard and ask you to paste it into Run, PowerShell or Terminal | Blocked, and the command is removed from your clipboard |
 | **Data theft on the page**: passwords or card numbers sent to a Telegram bot or another site, card skimmers, crypto wallet drainers, seed-phrase pages | Request stopped, warning shown |
 | **Pop-up ad tabs** that open a scam page when you click anywhere | The tab is closed quietly |
-| **Ads**: about 54,000 ad-network domains behind pop-unders and scam redirects (EasyList), ad boxes on pages, YouTube video ads and Facebook "Sponsored" posts. Each part has its own switch in Settings | The ad never loads or is hidden; if a link sends you to an ad network, you see our page instead |
+| **Ads**: about 54,000 ad-network domains behind pop-unders and scam redirects (EasyList), ad boxes on pages, YouTube video ads and Facebook "Sponsored" posts. One "Ad blocker" switch covers all of them, pop-up ad tabs included | The ad never loads or is hidden; if a link sends you to an ad network, you see our page instead |
 | **Scam messages**: paste or right-click an SMS, WhatsApp or Messenger text | "Scam", "Suspicious" or "No common scam signs", checked on your device |
 | **Brand-new look-alike sites**: names like a bank or wallet that first appeared in public certificate logs in the last 30 days | A warning (not a block) |
 | **Risky downloads** started from a page we already warned about | Paused until you decide |

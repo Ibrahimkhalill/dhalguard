@@ -52,7 +52,7 @@
     if (typeof d.version !== "number" || d.version > VERSION) return { ok: false, error: "newer" };
     const settings = S.normalize(d.settings);
     const next = { settings };
-    const summary = { lang: settings.lang, off: S.GUARDS.filter((g) => !settings[g]), added: {} };
+    const summary = { lang: settings.lang, off: Object.keys(S.GROUPS).filter((g) => !S.groupOn(settings, g)), added: {} };
     for (const k of LISTS) {
       const have = cleanList(current[k]);
       const add = cleanList(d[k]).filter((h) => !have.includes(h));

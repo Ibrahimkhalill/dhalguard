@@ -38,7 +38,7 @@ test("export then import round-trips and merges, never deleting what is there", 
   assert.deepEqual(r.next.trustedHosts, ["mybank.com.bd", "shop.com"]);
   assert.deepEqual(r.next.customBlock, ["old.example", "bad.example"]);
   assert.equal(r.next.settings.lang, "bn");
-  assert.deepEqual(r.summary.off, ["popups"]);
+  assert.deepEqual(r.summary.off, ["adblock"]);   // popups is part of the Ad blocker switch
   assert.deepEqual(r.summary.added.trustedHosts, ["shop.com"]);
   assert.deepEqual(r.summary.added.customBlock, ["bad.example"]);
   assert.deepEqual(Object.keys(r.next.trustedExtensions).sort(), ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"]);

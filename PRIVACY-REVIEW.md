@@ -92,7 +92,9 @@ or service worker. Site service workers are excluded (an earlier count wrongly i
 - Ad hiding (0.12.0): the content script sends the class and id names used on the page (never
   text, form values or addresses) to the extension's own background, which injects the matching
   EasyList hiding rules into that frame. Nothing leaves the device. The YouTube module runs in the
-  page and only edits the ad entries of YouTube's player data; it sends nothing.
+  page and only edits the ad entries of YouTube's player data; it sends nothing. Since 0.12.3 it also
+  changes one field in YouTube's own player request (`clientScreen` "WATCH" -> "ADUNIT") so the
+  answer has no ad breaks; nothing is added to the request and nothing goes anywhere else.
 - Report a scam / wrong warning (0.12.0, off until `REPORT_URL` is set in `src/shared/config.js`;
   set from 2026-12-31 to the Worker at https://dhalguard-report.hamyra.xyz; with it null, the popup card
   and the send path stay hidden). One POST per report,

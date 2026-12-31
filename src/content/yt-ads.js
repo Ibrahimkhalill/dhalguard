@@ -6,6 +6,8 @@
  *   - the first page load (window.ytInitialPlayerResponse),
  *   - later videos (fetch / XHR responses of /youtubei/v1/player and /next),
  *   - anything parsed with JSON.parse that carries the same keys.
+ *   - player requests are sent as YouTube's own ad player sends them (JSON.stringify:
+ *     clientScreen "WATCH" -> "ADUNIT", player requests only), so the answer has no ad breaks.
  * Fallback: if an ad still starts, it is muted and skipped. Banner / feed slots are hidden by
  * yt-ads.css. Nothing is sent anywhere.
  *
@@ -45,6 +47,25 @@
       apply(t, self, args) {
         const r = Reflect.apply(t, self, args);
         try { if (r && typeof r === "object" && (r.adPlacements || r.playerAds || r.adSlots || r.playerResponse)) prune(r); } catch { /* keep page working */ }
+        return r;
+      },
+    });
+  } catch { /* keep page working */ }
+
+  // 1b. Player requests: YouTube marks the screen asking for the video. Asked as "ADUNIT" (its own
+  // ad player's screen) the answer carries no ad breaks, so the player has nothing to wait for;
+  // a removed break is what leaves the video black at 0:00 with "Experiencing interruptions?".
+  // Only a JSON body that holds a player request (contentPlaybackContext) is changed.
+  const stringify = JSON.stringify;
+  try {
+    JSON.stringify = new Proxy(stringify, {
+      apply(t, self, args) {
+        const r = Reflect.apply(t, self, args);
+        try {
+          if (typeof r === "string" && r.includes('"contentPlaybackContext"') && r.includes('"clientScreen":"WATCH"')) {
+            return r.replace('"clientScreen":"WATCH"', '"clientScreen":"ADUNIT"');
+          }
+        } catch { /* keep page working */ }
         return r;
       },
     });
@@ -139,17 +160,25 @@
   // Only that toast is hidden; other toasts ("Saved to Watch later" ...) stay.
   // English text only for now: other languages are added when we see their exact wording.
   const NAG_RE = /experiencing interruptions/i;
+  const TOAST = "tp-yt-paper-toast, yt-notification-action-renderer, ytd-popup-container yt-snackbar, yt-snackbar-container > *";
   // YouTube reuses one toast element for every message, so it is shown again once the text changes.
   function hideNag(root) {
-    for (const el of root.querySelectorAll ? root.querySelectorAll("tp-yt-paper-toast") : []) {
+    for (const el of root.querySelectorAll ? root.querySelectorAll(TOAST) : []) {
       if (NAG_RE.test(el.textContent || "")) {
-        if (!el.hasAttribute("data-dg-nag")) { el.setAttribute("data-dg-nag", ""); el.style.setProperty("display", "none", "important"); }
+        if (!el.hasAttribute("data-dg-nag")) { el.setAttribute("data-dg-nag", ""); el.style.setProperty("display", "none", "important"); unstick(); }
       } else if (el.hasAttribute("data-dg-nag")) {
         el.removeAttribute("data-dg-nag");
         el.style.removeProperty("display");
       }
     }
   }
+  // Only when the video sits at the very start and has not been paused by the user since it loaded.
+  function unstick() {
+    const v = document.querySelector("#movie_player video, .html5-video-player video");
+    if (!v || v.__dgUserPaused || v.currentTime > 1) return;
+    try { const p = v.play(); if (p && p.catch) p.catch(() => {}); } catch { /* ignore */ }
+  }
+  document.addEventListener("pause", (e) => { if (e.target && e.target.tagName === "VIDEO" && e.isTrusted && navigator.userActivation && navigator.userActivation.isActive) e.target.__dgUserPaused = true; }, true);
   let nagTimer = 0;
   const nagObserver = new MutationObserver(() => { if (!nagTimer) nagTimer = setTimeout(() => { nagTimer = 0; hideNag(document); }, 250); });
   const watchNag = () => nagObserver.observe(document.documentElement, { childList: true, subtree: true, characterData: true });

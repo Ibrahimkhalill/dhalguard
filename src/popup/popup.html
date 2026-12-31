@@ -115,12 +115,8 @@
       <div class="card">
         <h2 data-i18n="popup.guards.h"></h2>
         <label class="toggle">
-          <input type="checkbox" role="switch" id="guard-clickfix">
-          <span class="txt"><b data-i18n="popup.guard.clickfix.name"></b><small data-i18n="popup.guard.clickfix.desc"></small></span>
-        </label>
-        <label class="toggle">
-          <input type="checkbox" role="switch" id="guard-lookalike">
-          <span class="txt"><b data-i18n="popup.guard.lookalike.name"></b><small data-i18n="popup.guard.lookalike.desc"></small></span>
+          <input type="checkbox" role="switch" id="guard-scam">
+          <span class="txt"><b data-i18n="popup.guard.scam.name"></b><small data-i18n="popup.guard.scam.desc"></small></span>
         </label>
         <label class="toggle">
           <input type="checkbox" role="switch" id="guard-blocklist">
@@ -129,18 +125,6 @@
         <label class="toggle">
           <input type="checkbox" role="switch" id="guard-adblock">
           <span class="txt"><b data-i18n="popup.guard.adblock.name"></b><small data-i18n="popup.guard.adblock.desc"></small></span>
-        </label>
-        <label class="toggle">
-          <input type="checkbox" role="switch" id="guard-ytads">
-          <span class="txt"><b data-i18n="popup.guard.ytads.name"></b><small data-i18n="popup.guard.ytads.desc"></small></span>
-        </label>
-        <label class="toggle">
-          <input type="checkbox" role="switch" id="guard-fbads">
-          <span class="txt"><b data-i18n="popup.guard.fbads.name"></b><small data-i18n="popup.guard.fbads.desc"></small></span>
-        </label>
-        <label class="toggle">
-          <input type="checkbox" role="switch" id="guard-popups">
-          <span class="txt"><b data-i18n="popup.guard.popups.name"></b><small data-i18n="popup.guard.popups.desc"></small></span>
         </label>
         <label class="toggle">
           <input type="checkbox" role="switch" id="guard-downloads">
@@ -251,7 +235,9 @@
       <div class="card sc">
         <div class="sc-head"><span class="sc-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg></span><div><h3 data-i18n="popup.feedback.h"></h3>
           <p class="sc-desc" data-i18n="popup.feedback.text"></p></div></div>
-        <button type="button" class="btn wide" id="feedback-open" data-i18n="popup.feedback.open"></button>
+        <button type="button" class="btn wide" id="feedback-report" data-i18n="popup.feedback.report"></button>
+        <p class="note small" id="feedback-noweb" hidden data-i18n="popup.feedback.noweb"></p>
+        <button type="button" class="link fb-more" id="feedback-open" data-i18n="popup.feedback.open"></button>
       </div>
       <div class="about-box"><p data-i18n="popup.footer"></p><span id="version" class="ver"></span></div>
     </section>
