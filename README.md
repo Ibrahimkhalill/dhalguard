@@ -98,7 +98,7 @@ Download **`dhalguard-<version>-firefox.zip`**, open `about:debugging#/runtime/t
 
 ## Privacy in one paragraph
 
-DhalGuard keeps your settings, the sites you trust or block, simple counts, and for 30 days the sites where it caught something. All of it stays on your device. It makes no network requests while you browse, has no analytics, no account and no crash reporter. The only thing that ever leaves your device is a report you send yourself with **"Report this site as a scam"** or **"Wrong warning? Report it"**: the page address without anything after `?` or `#`, the version, the rule that fired and your note if you write one. Our report service does not store your IP address. Full policy: [dhalguard.vercel.app/privacy](https://dhalguard.vercel.app/privacy).
+DhalGuard keeps your settings, the sites you trust or block, simple counts, and for 30 days the sites where it caught something. All of it stays on your device. It makes no network requests while you browse, has no analytics, no account and no crash reporter. The only thing that ever leaves your device is a report you send yourself with **"Report this site as a scam"** or **"Wrong warning? Report it"**: the page address without anything after `?` or `#`, the version, the rule that fired and your note if you write one. In Firefox, the browser asks your permission first. Our report service does not store your IP address. Full policy: [dhalguard.vercel.app/privacy](https://dhalguard.vercel.app/privacy).
 
 ## Permissions and why
 

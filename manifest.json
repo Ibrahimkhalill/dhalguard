@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "__MSG_extName__",
   "short_name": "DhalGuard",
-  "version": "0.12.0",
+  "version": "0.12.2",
   "description": "__MSG_extDescription__",
   "minimum_chrome_version": "121",
   "icons": {
@@ -77,11 +77,14 @@
   ],
   "browser_specific_settings": {
     "gecko": {
-      "id": "shield@hamyra.invalid",
+      "id": "dhalguard@hamyra.xyz",
       "strict_min_version": "140.0",
       "data_collection_permissions": {
         "required": [
           "none"
+        ],
+        "optional": [
+          "browsingActivity"
         ]
       }
     },

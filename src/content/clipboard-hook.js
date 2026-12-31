@@ -1,33 +1,46 @@
-/* DhalGuard — MAIN-world clipboard hook (runs in the page's own JS world).
+/* DhalGuard — page-world guards (runs in the page's own JavaScript world, on http/https pages).
  *
- * ClickFix pages put the malicious command on the clipboard PROGRAMMATICALLY (a fake
- * "I'm not a robot" button calls navigator.clipboard.writeText or execCommand('copy')).
- * We wrap those APIs, hand the text to our isolated content script, and let it decide
- * synchronously. If it decides "block", the write is skipped, so the command never
- * reaches the clipboard.
+ * WHY IT IS IN THE PAGE'S WORLD: the attacks below are made by the page's own scripts, so the
+ * browser functions they call have to be checked where they are called. Every wrapper calls the
+ * original function unchanged unless the isolated content script (src/content/content.js) answers
+ * "block" for that one call. This file never sends any request, never stores anything and never
+ * reads what you type into a field. It talks only to our own content script, through DOM events
+ * on this page (names starting "hamyra-shield:").
  *
- * Honest limit: code in the page's world can be bypassed by a determined attacker
- * (e.g. grabbing a pristine API from a fresh iframe). This is one layer; DNS filtering and
- * endpoint security on the computer are others.
+ * What it checks, and why:
+ *   clipboard   navigator.clipboard.writeText, document.execCommand("copy"): a fake "I'm not a
+ *               robot" page that puts a command on the clipboard and asks you to paste it into
+ *               Run / PowerShell (ClickFix). Blocked writes never reach the clipboard.
+ *   exfil       fetch, XMLHttpRequest, navigator.sendBeacon, WebSocket.send, form.submit(): a page
+ *               that sends a filled password / PIN / OTP / card field to a Telegram bot, Discord
+ *               webhook or similar. Only the destination URL is passed to our content script.
+ *   skimmer     the same calls plus image / script src: a card number typed on this page (kept in
+ *               this closure only, never stored or sent) leaving for a third-party, non-payment site.
+ *   wallet      window.ethereum.request (and other wallet providers): only signing / sending methods.
+ *               When one looks like a crypto drainer (unlimited approval, blind signature…), it
+ *               waits while our warning asks you: Continue passes the original request on
+ *               unchanged, Cancel rejects it like a wallet "reject". It never signs, edits, sends or
+ *               forwards a transaction itself.
+ *   traps       fullscreen / keyboard lock: reported only, never blocked (scareware detection).
+ *   pop-ups     window.open, script-made link clicks, script navigations of this tab: ad tabs and
+ *               click-hijacks opened without a real click on a link.
+ *
+ * Wrappers keep the original's name and length (some sites check fn.length). They do not hide:
+ * fn.toString() shows this code.
+ *
+ * Honest limit: code in the page's world can be bypassed by a determined attacker (for example
+ * with an API taken from a fresh iframe). This is one layer; DNS filtering and endpoint security
+ * on the computer are others.
  */
 (() => {
   "use strict";
   const EVT = "hamyra-shield:clipboard-write";
   const FLAG = "data-hamyra-cb-block";
 
-  // A wrapped browser function must look like the browser's own: some sites read
-  // window.open.toString() / fetch.length to spot extensions and then wall the page ("turn off your
-  // ad blocker"). Every wrapper below is passed through M(), which gives it the original's name and
-  // length, and Function.prototype.toString answers "[native code]" for it, as for the original.
-  const NATIVE = new WeakMap();
-  const fnToString = Function.prototype.toString;
-  const fakeToString = { toString() { const n = NATIVE.get(this); return n !== undefined ? `function ${n}() { [native code] }` : fnToString.call(this); } }.toString;
-  NATIVE.set(fakeToString, "toString");
-  try { Object.defineProperty(Function.prototype, "toString", { value: fakeToString, writable: true, configurable: true, enumerable: false }); } catch (_) { /* locked */ }
+  // Wrappers keep the original function's name and length (compatibility only; see header).
   function M(fn, orig, name) {
     try {
       const n = name || (orig && orig.name) || fn.name || "";
-      NATIVE.set(fn, n);
       Object.defineProperty(fn, "name", { value: name ? n : (orig && orig.name) || fn.name, configurable: true });
       if (orig) Object.defineProperty(fn, "length", { value: orig.length, configurable: true });
     } catch (_) { /* ignore */ }
@@ -330,13 +343,6 @@
     try {
       if (!w || patched.has(w)) return;
       patched.add(w);
-      // the frame's own Function.prototype.toString must not reveal our wrappers either
-      const FP = w.Function && w.Function.prototype;
-      if (FP && FP.toString !== fakeToString) {
-        const own = FP.toString;
-        const ft = M({ toString() { const n = NATIVE.get(this); return n !== undefined ? `function ${n}() { [native code] }` : own.call(this); } }.toString, own);
-        Object.defineProperty(FP, "toString", { value: ft, writable: true, configurable: true, enumerable: false });
-      }
       const origOpen = w.open;
       if (typeof origOpen === "function") {
         w.open = M(function open(url, target, features) {

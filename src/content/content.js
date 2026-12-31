@@ -6,6 +6,14 @@
 (() => {
   "use strict";
   const api = globalThis.browser || globalThis.chrome;
+  // After the extension is updated or reloaded, this copy keeps running in pages that stay open (YouTube)
+  // but every extension call throws "Extension context invalidated" synchronously. send() never throws:
+  // it resolves undefined once the context is gone (runtime.id is then undefined).
+  const alive = () => { try { return !!(api && api.runtime && api.runtime.id); } catch (_) { return false; } };
+  const send = (msg) => {
+    if (!alive()) return Promise.resolve(undefined);
+    try { return Promise.resolve(api.runtime.sendMessage(msg)).catch(() => undefined); } catch (_) { return Promise.resolve(undefined); }
+  };
   const D = globalThis.HamyraDetect;
   const CFG = globalThis.HamyraConfig;
   if (CFG) CFG.watch(api);   // verified remote config (or bundled defaults)
@@ -22,14 +30,16 @@
   // "wrong warning" report instead: this page's address (no query string), the rule, the version.
   const canSend = () => !!(globalThis.HamyraConfig && globalThis.HamyraConfig.reportUrl());
   function reportLink() {
+    let copied = false;   // Firefox without the data-sharing consent: the report is copied instead
     return {
       get label() { return L(canSend() ? "report.send" : "report.link"); },
-      get done() { return L(canSend() ? "report.sent" : "report.copied"); },
+      get done() { return L(canSend() && !copied ? "report.sent" : "report.copied"); },
       get failed() { return L(canSend() ? "report.sendFailed" : "report.failed"); },
       onClick: async () => {
         if (!canSend()) return navigator.clipboard.writeText(problemReport());
         const d = lastDetail || {};
-        const r = await api.runtime.sendMessage({ type: "report-send", kind: "wrong_warning", rule: d.rule, reason: d.reason, brand: d.brand });
+        const r = await send({ type: "report-send", kind: "wrong_warning", rule: d.rule, reason: d.reason, brand: d.brand });
+        if (r && r.error === "consent") { copied = true; return navigator.clipboard.writeText(problemReport()); }
         if (!r || !r.ok) throw new Error((r && r.error) || "failed");
       },
     };
@@ -74,7 +84,7 @@
   }
 
   function report(kind, level, detail) {
-    try { api.runtime.sendMessage({ type: "detection", kind, level, detail }); } catch (_) { /* worker asleep */ }
+    send({ type: "detection", kind, level, detail });
     // Name the rule on the warning element itself (data-rule / data-reason / data-brand next to
     // data-level), so a false-positive report or a benchmark run says WHICH rule fired, in every
     // browser. No URL or page content is added; the page could already see that a warning is shown.
@@ -543,7 +553,7 @@
     try { s = F.summarize(document, location.href); } catch (_) { return; }
     if (!F.asksSecret(s)) return;
     const vec = F.vector(s, D.registrableDomain);
-    api.runtime.sendMessage({ type: "ml-score", idx: vec.idx, val: vec.val }).then((r) => {
+    send({ type: "ml-score", idx: vec.idx, val: vec.val }).then((r) => {
       if (!r || !(r.p >= r.threshold) || credLevel !== "none") return;
       credLevel = "warn";
       report("lookalike", "warn", { reason: "ml-phish-like", rule: "ML1", score: Math.round(r.p * 1000) / 1000 });
@@ -847,7 +857,7 @@
       const byHost = new Map();
       for (const a of links) { badged.add(a); const h = resultHost(a); if (h) (byHost.get(h) || byHost.set(h, []).get(h)).push(a); }
       let listed = [];
-      if (settings.blocklist) listed = await api.runtime.sendMessage({ type: "check-hosts", hosts: [...byHost.keys()] }).catch(() => []) || [];
+      if (settings.blocklist) listed = await send({ type: "check-hosts", hosts: [...byHost.keys()] }).catch(() => []) || [];
       for (const [h, as] of byHost) {
         if (listed.includes(h)) { as.forEach((a) => badge(a, "danger", L("search.danger.tip"))); continue; }
         const b = settings.lookalike && officialBrand(h);
@@ -931,6 +941,7 @@
       lang: lang(),
       text: to ? L("redirect.toast", { to }) : L("popup.toast", { n: popBlocked }),
       action: { label: L("popup.toast.allow"), onClick: async () => {
+        if (!alive()) return;
         const r = await api.storage.local.get({ popupAllowHosts: [] });
         const list = r.popupAllowHosts || [];
         if (!list.includes(host)) await api.storage.local.set({ popupAllowHosts: [...list, host] });
@@ -1054,7 +1065,7 @@
     await settingsReady;
     if (!settings.lookalike || !/^https?:$/.test(location.protocol)) return;
     try {
-      api.runtime.sendMessage({ type: "check-url", url: location.origin + location.pathname + location.search }).then((res) => {
+      send({ type: "check-url", url: location.origin + location.pathname + location.search }).then((res) => {
         if (res && res.verdict === "malicious") {
           report("reputation", "block", { source: res.source });
           UI.show({
@@ -1077,7 +1088,7 @@
   }
   // New top-level page: reset this tab's badge count (background ignores sub-frames).
   if (window.top === window) {
-    try { api.runtime.sendMessage({ type: "page-start" }).catch(() => {}); } catch (_) { /* worker asleep */ }
+    send({ type: "page-start" });
   }
 
   function start() {

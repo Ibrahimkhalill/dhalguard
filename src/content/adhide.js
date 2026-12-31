@@ -31,7 +31,12 @@
     const site = first;
     first = false;
     if (!site && !classes.length && !ids.length) return;
-    api.runtime.sendMessage({ type: "adhide", site, classes, ids }).then((r) => {
+    // after an extension update this old copy keeps running on open pages; its context is then gone
+    // and sendMessage throws synchronously ("Extension context invalidated"): stop quietly
+    let p;
+    try { p = api.runtime?.id ? api.runtime.sendMessage({ type: "adhide", site, classes, ids }) : null; } catch (_) { p = null; }
+    if (!p) { stop(); return; }
+    Promise.resolve(p).then((r) => {
       if (r && r.on === false) stop();
     }).catch(() => {});
   }

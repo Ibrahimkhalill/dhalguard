@@ -200,7 +200,9 @@ api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg.type === "report-enabled") { sendResponse({ enabled: !!globalThis.HamyraConfig.reportUrl() }); return; }
   if (msg.type === "report-send" && (ownPage || (sender.tab && sender.frameId === 0)) && globalThis.HamyraReport) {
     const url = ownPage ? msg.url : sender.url;
-    globalThis.HamyraReport.send(globalThis.HamyraConfig.reportUrl(), { ...msg, url }, api.runtime.getManifest().version)
+    reportConsent().then((ok) => (ok
+      ? globalThis.HamyraReport.send(globalThis.HamyraConfig.reportUrl(), { ...msg, url }, api.runtime.getManifest().version)
+      : { ok: false, error: "consent" }))
       .then(sendResponse, () => sendResponse({ ok: false, error: "failed" }));
     return true;
   }
@@ -366,6 +368,16 @@ api.storage.onChanged.addListener((changes, area) => {
   }
   if (area === "local" && changes.customBlock) syncCustom();
 });
+// Firefox asks the user before an extension sends data (manifest data_collection_permissions): a
+// report carries the page address, declared as optional "browsingActivity". The popup asks with
+// permissions.request on the Send click; without that consent nothing is sent. Chrome has no such
+// API, and there the confirm step in our own UI is the consent.
+const REPORT_DATA = { data_collection: ["browsingActivity"] };
+async function reportConsent() {
+  if (!(globalThis.browser && browser.runtime && browser.runtime.getBrowserInfo)) return true;
+  try { return await browser.permissions.contains(REPORT_DATA); } catch (_) { return false; }
+}
+
 // Signed remote intel config: refresh at install/startup and once a day (no-op until the
 // owner sets CONFIG_URL + PUBLIC_KEY in src/shared/config.js).
 // a newer signed config may carry dangerous sites found after this release: rebuild the rules then

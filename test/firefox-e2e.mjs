@@ -64,7 +64,7 @@ const browser = await puppeteer.launch({
   extraPrefsFirefox: {
     "network.dns.forceResolve": "127.0.0.1",            // every hostname -> this machine
     "network.trr.mode": 5,
-    "extensions.webextensions.uuids": JSON.stringify({ "shield@hamyra.invalid": UUID }),   // fixed moz-extension:// origin                               // no DNS-over-HTTPS
+    "extensions.webextensions.uuids": JSON.stringify({ "dhalguard@hamyra.xyz": UUID }),   // fixed moz-extension:// origin                               // no DNS-over-HTTPS
     "extensions.originControls.grantByDefault": true,    // MV3 host access granted at install, as a store install asks
     "browser.safebrowsing.malware.enabled": false, "browser.safebrowsing.phishing.enabled": false,  // so only Hamyra can block
   },

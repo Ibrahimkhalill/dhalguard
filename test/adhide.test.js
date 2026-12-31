@@ -106,3 +106,46 @@ test("adnet: Google AdSense / Ad Manager servers are blocked although googlesynd
   for (const d of ["pagead2.googlesyndication.com", "tpc.googlesyndication.com", "doubleclick.net"]) assert.ok(list.has(d), d);
   for (const d of ["google.com", "youtube.com", "googlevideo.com", "gstatic.com", "googleapis.com", "facebook.com", "bkash.com"]) assert.ok(!list.has(d), d);
 });
+
+test("adhide page script: after an extension update (context invalidated) it stops quietly, no uncaught error", async () => {
+  const vm = require("node:vm");
+  const code = fs.readFileSync(path.join(__dirname, "../src/content/adhide.js"), "utf8");
+  for (const mode of ["throws", "no-id", "no-runtime"]) {
+    let alive = true, disconnected = false, calls = 0, onMutate = null;
+    const errors = [];
+    const el = (c) => ({ nodeType: 1, id: "", classList: [c], isConnected: true, querySelectorAll: () => [] });
+    const ctx = {
+      location: { protocol: "https:" },
+      document: { readyState: "complete", documentElement: el("page") },
+      MutationObserver: class { constructor(cb) { onMutate = cb; } observe() {} disconnect() { disconnected = true; } },
+      HamyraSettings: { KEY: "settings", normalize: () => ({ adblock: true }) },
+      setTimeout, Promise,
+      chrome: {
+        runtime: {
+          get id() { return alive || mode === "throws" ? "ext" : undefined; },
+          sendMessage: async () => { calls++; if (!alive) throw new Error("Extension context invalidated."); return { on: true }; },
+        },
+        storage: { local: { get: async () => ({ settings: {} }) } },
+      },
+    };
+    // a dead context throws synchronously, before any promise exists
+    const real = ctx.chrome.runtime.sendMessage;
+    ctx.chrome.runtime.sendMessage = (m) => { if (!alive) { calls++; throw new Error("Extension context invalidated."); } return real(m); };
+    ctx.globalThis = ctx;
+    const onErr = (e) => errors.push(e);
+    process.on("uncaughtException", onErr);
+    try {
+      vm.runInNewContext(code, ctx);
+      await new Promise((r) => setTimeout(r, 30));
+      assert.ok(onMutate, "observer started");
+      alive = false;                                   // extension updated / reloaded
+      if (mode === "no-runtime") ctx.chrome.runtime = undefined;   // seen 2026-12-31: "reading 'sendMessage'" of undefined
+      const before = calls;
+      onMutate([{ type: "childList", addedNodes: [el("ad-slot")] }]);
+      await new Promise((r) => setTimeout(r, 500));    // the 400 ms batch runs send()
+      assert.deepEqual(errors.map(String), [], mode);
+      assert.ok(disconnected, `${mode}: still observing after the context was gone`);
+      if (mode === "no-id") assert.equal(calls, before, "no sendMessage without runtime.id");
+    } finally { process.off("uncaughtException", onErr); }
+  }
+});

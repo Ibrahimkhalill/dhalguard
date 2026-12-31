@@ -399,6 +399,11 @@
     $("report-cancel").addEventListener("click", () => { $("report-confirm").hidden = true; $("report-open").hidden = false; });
     $("report-send").addEventListener("click", async () => {
       const btn = $("report-send"); btn.disabled = true;
+      // Firefox: its own data-sharing prompt, asked from this click (a user action is required)
+      if (globalThis.browser && browser.runtime && browser.runtime.getBrowserInfo) {
+        const ok = await browser.permissions.request({ data_collection: ["browsingActivity"] }).catch(() => false);
+        if (!ok) { btn.disabled = false; result.hidden = false; result.textContent = L("popup.report.consent"); return; }
+      }
       const r = await api.runtime.sendMessage({ type: "report-send", kind: "scam", url: tab.url, note: $("report-note").value }).catch(() => null);
       btn.disabled = false;
       result.hidden = false;

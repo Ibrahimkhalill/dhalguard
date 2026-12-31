@@ -35,7 +35,7 @@ function fakeBrowser() {
   };
   const calls = [];
   const browser = {
-    runtime: { id: "shield@hamyra.invalid", onMessage: ev("onMessage"), onInstalled: ev("onInstalled"), onStartup: ev("onStartup"),
+    runtime: { id: "dhalguard@hamyra.xyz", onMessage: ev("onMessage"), onInstalled: ev("onInstalled"), onStartup: ev("onStartup"),
       getURL: (p) => `moz-extension://test-uuid/${p}` },
     tabs: { onRemoved: ev("onRemoved") },
     storage: { local: area(), session: area(), onChanged: ev("onChanged") },
@@ -120,9 +120,34 @@ test("Firefox background: switching every guard off sets the grey icon", async (
   assert.ok(icon && icon[1].path[16].includes("icon-off"), JSON.stringify(icon));
 });
 
-test("manifest: Firefox keys present (gecko id, min version, no data collection)", () => {
+test("manifest: Firefox keys present (gecko id, min version, nothing collected by default)", () => {
   const g = manifest.browser_specific_settings.gecko;
   assert.ok(g.id);
   assert.ok(parseFloat(g.strict_min_version) >= 140);
-  assert.deepEqual(g.data_collection_permissions, { required: ["none"] });
+  assert.deepEqual(g.data_collection_permissions.required, ["none"]);   // reports: optional, asked first
+});
+
+test("Firefox background: a report is sent only after Firefox's data-sharing consent (browsingActivity)", async () => {
+  for (const granted of [false, true]) {
+    const { ctx, browser, listeners } = loadFirefoxBackground();
+    let asked = null, posted = 0;
+    browser.runtime.getBrowserInfo = async () => ({ name: "Firefox", version: "146.0" });
+    browser.runtime.getManifest = () => ({ version: "0.0.0-test" });
+    browser.permissions = { contains: async (p) => { asked = p; return granted; } };
+    ctx.fetch = async () => { posted++; return { ok: true, status: 200, json: async () => ({ ok: true }) }; };
+    const sender = { id: browser.runtime.id, tab: { id: 3 }, frameId: 0, url: "https://bkash-kyc.top/v?email=a@b.c" };
+    const res = await new Promise((resolve) => {
+      const keepOpen = listeners.onMessage[0]({ type: "report-send", kind: "wrong_warning", rule: "R11" }, sender, resolve);
+      assert.equal(keepOpen, true);
+    });
+    assert.equal(JSON.stringify(asked), JSON.stringify({ data_collection: ["browsingActivity"] }));
+    if (!granted) { assert.equal(JSON.stringify(res), JSON.stringify({ ok: false, error: "consent" })); assert.equal(posted, 0, "sent without consent"); }
+    else { assert.equal(posted, 1, JSON.stringify(res)); }
+  }
+});
+
+test("Firefox manifest: permanent add-on ID and the optional browsingActivity declaration", () => {
+  const g = manifest.browser_specific_settings.gecko;
+  assert.equal(g.id, "dhalguard@hamyra.xyz");
+  assert.deepEqual(g.data_collection_permissions, { required: ["none"], optional: ["browsingActivity"] });
 });

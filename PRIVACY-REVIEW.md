@@ -101,7 +101,9 @@ or service worker. Site service workers are excluded (an earlier count wrongly i
   version, for a wrong warning the rule/reason/brand, and an optional note of at most 280 characters.
   `credentials: "omit"`, `referrerPolicy: "no-referrer"`. A content script can send only a
   wrong_warning for its own top-frame URL (the background replaces the URL with `sender.url`), and
-  the overlay link ignores synthetic clicks (`isTrusted`). Server (a Cloudflare Worker, not in this repository): stores
+  the overlay link ignores synthetic clicks (`isTrusted`). Firefox (0.12.1): declared as optional
+  `browsingActivity` data collection; the popup asks with `permissions.request` on the Send click and
+  the background refuses to send without it (`reportConsent`); the warning link then copies instead. Server (a Cloudflare Worker, not in this repository): stores
   the report, not the IP; rate limit is a keyed hash of IP + day, kept for the current day only.
 - If server-side features are added (Web Risk full-hash confirmation, signed config, false-alarm report),
   each must be reviewed again: hash prefixes only, never URLs; reports only with the user's consent.
